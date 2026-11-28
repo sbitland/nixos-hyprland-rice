@@ -1,0 +1,133 @@
+{
+//-*- mode: jsonc -*-
+    "layer": "top",
+    "position": "top",
+    "height": 20,
+    "spacing": 4,
+
+    "modules-left": [
+        "custom/arch",
+        "ext/workspaces",
+        "custom/sep",
+        "mpris"
+    ],
+    "modules-center": [],
+
+    "modules-right": [
+        "custom/cpucat",
+        "custom/sep",
+        "wireplumber",
+        "custom/sep",
+        "cpu",
+        "custom/sep",
+        "memory",
+        "custom/sep",
+        "disk",
+        "custom/sep",
+        "battery",
+        "custom/sep",
+        "clock",
+        "custom/sep",
+        "custom/power",
+        "custom/sep",
+        "tray"
+    ],
+
+    "ext/workspaces": {
+        "disable-scroll": true,
+        "all-outputs": true,
+        "warp-on-scroll": false,
+        "format": "{name}",
+        "persistent-workspaces": {
+            "*": 9
+        }
+    },
+
+    "custom/arch": {
+        "format": "  ",
+        "tooltip": false
+    },
+
+    "custom/cpucat": {
+        "exec": "~/.config/waybar/scripts/catloop.sh"
+    },
+
+    "ext/window": {
+        "max-length": 40,
+        "seperate-outputs": false
+    },
+
+    "mpris": {
+        "format": " {artist} - {title}",
+        "format-paused": "󰐊 {artist} - {title}",
+        "max-length": 45,
+        "tooltip": true,
+        "player": "spotify"
+    },
+
+    "wireplumber": {
+        "format": "  {volume}%",
+        "format-muted": " : Muted",
+        "on-click": "pavucontrol"
+    },
+
+    "tray": {
+        "spacing": 10
+    },
+
+    "clock": {
+        "format-alt": "{:%Y-%m-%d}"
+    },
+
+    "cpu": {
+        "format": ": {usage}%",
+        "tooltip": false
+    },
+
+    "memory": {
+        "format": ": {used}GiB"
+    },
+
+    "disk": {
+        "interval": 1,
+        "path": "/",
+        "format": ": {used}"
+    },
+
+    "battery": {
+        "states": {
+            "good": 95,
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon}  {capacity}%",
+        "format-plugged": "{capacity}% ",
+        "format-alt": "Bat {capacity}% {icon}",
+        "format-icons": ["", "", "", "", ""]
+    },
+
+    "network": {
+        "format": "Connected",
+        "format-disconnected": "Disconnected ⚠"
+    },
+
+  "custom/power": {
+  "format": " 󰤆 ",
+  "tooltip": false,
+  "menu": "on-click",
+  "menu-file": "/home/bigblackcock/.config/waybar/power-menu.xml",
+  "menu-actions": {
+    "lock": "pidof hyprlock || hyprlock",  
+    "sleep": "systemctl suspend",
+    "logout": "hyprctl dispatch exit",
+    "restart": "systemctl reboot",
+    "shutdown": "systemctl poweroff"
+  }
+},
+
+
+    "custom/sep": {
+        "format": "|",
+        "interval": "once"
+    }
+}

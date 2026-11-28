@@ -1,0 +1,78 @@
+{
+  "logo": {
+    "type": "small",
+    },
+
+  "display": {
+    "key": {
+      "width": 15,
+    },
+    "color": "#cbd5e1",
+    "separator": "~>",
+  },
+  "modules": [
+    "break",
+    "title",
+    "separator",
+     {
+      "type": "os",
+      "key": "OS       ",
+      "keyColor": "#4fd1c5",
+    },
+    {
+      "type": "kernel",
+      "key": "Kernel   ",
+      "keyColor": "#4fd1c5",
+      "format": "{1} {2}",
+    },
+    {
+      "type": "uptime",
+      "key": "Uptime   ",
+      "keyColor": "#4fd1c5",
+    },
+    {
+      "type": "board",
+      "key": "Device   ",
+      "keyColor": "#4fd1c5",
+      "format": "13-Inch MacBook Air",
+    },
+    {
+      "type": "bios",
+      "key": "BIOS     ",
+      "keyColor": "#4fd1c5",
+      "format": "{4}",
+    },
+    {
+      "type": "cpu",
+      "key": "CPU      ",
+      "temp": true,
+      "showPeCoreCount": true,
+      "keyColor": "#4fd1c5",
+      "format": "{1}",
+    },
+    {
+      "type": "gpu",
+      "key": "GPU      ",
+      "temp": true,
+      "showPeCoreCount": true,
+      "keyColor": "#4fd1c5",
+      "format": "{1} {2} {4}",
+    },
+    {
+      "type": "memory",
+      "key": "RAM      ",
+      "temp": true,
+      "showPeCoreCount": true,
+      "keyColor": "#4fd1c5",
+      "format": "{1} / {2} {3}",
+    },
+    {
+      "type": "Disk",
+      "key": "Disk     ",
+      "keyColor": "#4fd1c5",
+      "format": "{1} / {2} {3} ",
+    },
+    "break",
+    "colors"
+  ],
+}
