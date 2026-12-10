@@ -115,7 +115,7 @@
   "format": " 󰤆 ",
   "tooltip": false,
   "menu": "on-click",
-  "menu-file": "/home/bigblackcock/.config/waybar/power-menu.xml",
+  "menu-file": "~/.config/waybar/power-menu.xml",
   "menu-actions": {
     "lock": "pidof hyprlock || hyprlock",  
     "sleep": "systemctl suspend",

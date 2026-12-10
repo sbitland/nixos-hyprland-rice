@@ -134,3 +134,58 @@ button:hover {
   padding-right: 8px;
 }
 
+/* Power menu (custom/power -> power-menu.xml) */
+/* Translucent popup so Hyprland's blur_popups (layer rule "blur-waybar") shows through */
+window.popup {
+    background-color: transparent;
+}
+
+menu {
+    background-color: rgba(16, 17, 25, 0.55);
+    color: @fg;
+    border: 1px solid @brblk;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+menu menuitem {
+    padding: 6px 14px;
+    border-radius: 5px;
+    color: @fg;
+    background-color: transparent;
+}
+
+menu menuitem:hover {
+    background-color: @brblk;
+    color: @white;
+}
+
+menu menuitem:disabled {
+    color: @blk;
+}
+
+menu separator {
+    background-color: @brblk;
+    min-height: 1px;
+    margin: 4px 8px;
+}
+
+/* Accent the destructive/reboot entries (ids from power-menu.xml) */
+menu menuitem#restart {
+    color: @ylw;
+}
+
+menu menuitem#shutdown {
+    color: @red;
+}
+
+menu menuitem#restart:hover {
+    background-color: @ylw;
+    color: @bg;
+}
+
+menu menuitem#shutdown:hover {
+    background-color: @red;
+    color: @bg;
+}
+
