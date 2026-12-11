@@ -67,7 +67,7 @@ The Hyprland config also references:
 
 - `kitty` (terminal)
 - `thunar` (file manager)
-- `JetBrainsMono Nerd Font` (Waybar font)
+- `JetBrainsMono Nerd Font` (Waybar and Rofi font)
 - `adwaita-icon-theme` (cursor theme set in `hyprland.lua`)
 
 On NixOS, adding these to `environment.systemPackages` is usually the simplest
