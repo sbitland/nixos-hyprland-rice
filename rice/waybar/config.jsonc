@@ -66,8 +66,17 @@
     },
 
     "wireplumber": {
-        "format": "  {volume}%",
+        "format": "{icon}  {volume}%",
         "format-muted": " : Muted",
+        // "zero" matches only at exactly 0%; "audible" (>=1%) stops it
+        // matching at every other volume, so 0% renders as muted.
+        "states": {
+            "zero": 0,
+            "audible": 1
+        },
+        "format-zero": " : Muted",
+        // Volume levels: low / medium / high
+        "format-icons": ["", "", ""],
         "on-click": "pavucontrol"
     },
 
