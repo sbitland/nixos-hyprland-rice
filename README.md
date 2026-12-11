@@ -125,3 +125,7 @@ On other distributions, `./install.sh --ly` copies `rice/ly/config.ini` to
     ├── sddm/
     └── waybar/
 ```
+
+## Contributors
+
+See [CONTRIBUTORS.md](CONTRIBUTORS.md).
