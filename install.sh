@@ -1,0 +1,226 @@
+#!/usr/bin/env bash
+#
+# install.sh - install the dotfiles from this repository.
+#
+# By default every app folder in ./rice is symlinked into ~/.config, so a
+# `git pull` immediately updates your live configuration. Use --copy if you
+# would rather have independent copies.
+#
+# Existing files/directories are moved to ~/.config/.dotfiles-backup/<timestamp>/
+# before being replaced, so nothing is lost.
+#
+# Usage:
+#   ./install.sh                  symlink dotfiles into ~/.config (default)
+#   ./install.sh --copy           copy dotfiles instead of symlinking
+#   ./install.sh --dry-run        print what would be done, change nothing
+#   ./install.sh --no-backup      delete existing targets instead of backing up
+#   ./install.sh --sddm           also install the SDDM theme (needs root)
+#   ./install.sh --help           show this help
+#
+# The SDDM theme is skipped on NixOS because /usr/share and /etc are managed
+# by the Nix store. Configure it declaratively instead, or force it with
+# --sddm --sddm-force (not recommended).
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
+RICE_DIR="$SCRIPT_DIR/rice"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# Folders inside rice/ that belong in ~/.config/<name>.
+COMPONENTS=(fastfetch hypr nvim rofi waybar)
+
+MODE="symlink"
+DRY_RUN=0
+DO_BACKUP=1
+INSTALL_SDDM=0
+SDDM_FORCE=0
+
+usage() {
+  sed -n '3,22p' "$0" | sed -e 's/^# \{0,1\}//'
+}
+
+log()  { printf '%s\n' "$*"; }
+warn() { printf 'warning: %s\n' "$*" >&2; }
+die()  { printf 'error: %s\n' "$*" >&2; exit 1; }
+
+# Run a command, or just print it in dry-run mode.
+run() {
+  if (( DRY_RUN )); then
+    printf '[dry-run]'
+    printf ' %q' "$@"
+    printf '\n'
+  else
+    "$@"
+  fi
+}
+
+while (( $# )); do
+  case "$1" in
+    -c|--copy)      MODE="copy" ;;
+    -s|--symlink)   MODE="symlink" ;;
+    -n|--dry-run)   DRY_RUN=1 ;;
+    --no-backup)    DO_BACKUP=0 ;;
+    --sddm)         INSTALL_SDDM=1 ;;
+    --sddm-force)   SDDM_FORCE=1 ;;
+    -h|--help)      usage; exit 0 ;;
+    *)              die "unknown option: $1 (try --help)" ;;
+  esac
+  shift
+done
+
+[ -d "$RICE_DIR" ] || die "rice/ directory not found next to this script ($RICE_DIR)"
+
+if [ "$MODE" = "copy" ]; then
+  log "Install mode: copy (use --symlink to track this repo instead)"
+else
+  log "Install mode: symlink (use --copy for independent copies)"
+fi
+log "Config directory: $CONFIG_DIR"
+(( DRY_RUN )) && log "Dry run: no changes will be made"
+log ""
+
+run mkdir -p -- "$CONFIG_DIR"
+
+BACKUP_ROOT="$CONFIG_DIR/.dotfiles-backup"
+BACKUP_DIR=""
+
+# Move an existing target out of the way before installing over it.
+backup_existing() {
+  local dest="$1" name="$2"
+
+  if (( ! DO_BACKUP )); then
+    log "removing existing: $dest"
+    run rm -rf -- "$dest"
+    return
+  fi
+
+  if [ -z "$BACKUP_DIR" ]; then
+    local stamp
+    stamp="$(date +%Y%m%d-%H%M%S)"
+    BACKUP_DIR="$BACKUP_ROOT/$stamp"
+    # Avoid colliding with a backup made in the same second.
+    if [ -e "$BACKUP_DIR" ]; then
+      BACKUP_DIR="$BACKUP_DIR-$$"
+    fi
+  fi
+
+  log "backing up: $dest -> $BACKUP_DIR/$name"
+  run mkdir -p -- "$BACKUP_DIR"
+  run mv -- "$dest" "$BACKUP_DIR/$name"
+}
+
+install_component() {
+  local name="$1"
+  local src="$RICE_DIR/$name"
+  local dest="$CONFIG_DIR/$name"
+
+  if [ ! -d "$src" ]; then
+    warn "rice/$name not found, skipping"
+    return
+  fi
+
+  # Already installed as a symlink to this repo: nothing to do.
+  if [ "$MODE" = "symlink" ] && [ -L "$dest" ] && [ "$(readlink -- "$dest")" = "$src" ]; then
+    log "already linked: $dest"
+    return
+  fi
+
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    backup_existing "$dest" "$name"
+  fi
+
+  if [ "$MODE" = "symlink" ]; then
+    log "linking: $dest -> $src"
+    run ln -s -- "$src" "$dest"
+  else
+    log "copying: $src -> $dest"
+    run cp -a -- "$src" "$dest"
+  fi
+}
+
+for component in "${COMPONENTS[@]}"; do
+  install_component "$component"
+done
+
+install_sddm_theme() {
+  local theme_src="$RICE_DIR/sddm/my-hyprlock"
+  local theme_dest="/usr/share/sddm/themes/my-hyprlock"
+  local conf_src="$RICE_DIR/sddm/theme.conf"
+  local conf_dest="/etc/sddm.conf.d/theme.conf"
+  local -a SUDO=()
+
+  [ -d "$theme_src" ] || { warn "rice/sddm/my-hyprlock not found, skipping SDDM"; return; }
+
+  if [ -e /etc/NIXOS ] && (( ! SDDM_FORCE )); then
+    warn "NixOS detected: /usr/share and /etc are managed by the Nix store."
+    warn "Configure SDDM declaratively (services.displayManager.sddm.theme),"
+    warn "or re-run with --sddm --sddm-force to attempt a manual install."
+    return
+  fi
+
+  if [ "$(id -u)" -ne 0 ]; then
+    command -v sudo >/dev/null 2>&1 || die "root or sudo is required for --sddm"
+    SUDO=(sudo)
+  fi
+
+  log ""
+  log "Installing SDDM theme (requires root)..."
+  run "${SUDO[@]}" mkdir -p -- /usr/share/sddm/themes /etc/sddm.conf.d
+  run "${SUDO[@]}" rm -rf -- "$theme_dest"
+  run "${SUDO[@]}" cp -a -- "$theme_src" "$theme_dest"
+  run "${SUDO[@]}" cp -- "$conf_src" "$conf_dest"
+  log "SDDM theme installed. Test with:"
+  log "  sddm-greeter-qt6 --test-mode --theme $theme_dest"
+}
+
+if (( INSTALL_SDDM )); then
+  install_sddm_theme
+fi
+
+# --- sanity checks ---------------------------------------------------------
+
+check_binary() {
+  local bin="$1" hint="$2"
+  command -v "$bin" >/dev/null 2>&1 || warn "'$bin' not found in PATH ($hint)"
+}
+
+log ""
+log "Checking dependencies..."
+check_binary Hyprland  "install the Hyprland compositor"
+check_binary hyprctl   "part of Hyprland"
+check_binary waybar    "install waybar"
+check_binary rofi      "install rofi"
+check_binary nvim      "install neovim"
+check_binary fastfetch "install fastfetch"
+
+# hyprland.lua sets XCURSOR_THEME=Adwaita. Without that theme Hyprland falls
+# back to its built-in logo cursor.
+cursor_theme_found=0
+for dir in \
+  "$HOME/.local/share/icons/Adwaita" \
+  "$HOME/.icons/Adwaita" \
+  "$HOME/.nix-profile/share/icons/Adwaita" \
+  "/run/current-system/sw/share/icons/Adwaita" \
+  "/usr/share/icons/Adwaita"; do
+  if [ -d "$dir" ]; then
+    cursor_theme_found=1
+    break
+  fi
+done
+if (( ! cursor_theme_found )); then
+  warn "cursor theme 'Adwaita' not found (XCURSOR_THEME in hyprland.lua)."
+  warn "Hyprland will fall back to its logo cursor until it is installed:"
+  warn "  NixOS:         add adwaita-icon-theme to environment.systemPackages"
+  warn "                 or: nix-env -iA nixos.adwaita-icon-theme"
+  warn "  Arch:          sudo pacman -S adwaita-icon-theme"
+  warn "  Debian/Ubuntu: sudo apt install adwaita-icon-theme"
+fi
+
+log ""
+log "Done."
+if [ -n "$BACKUP_DIR" ]; then
+  log "Backups of replaced files: $BACKUP_DIR"
+fi
+log "Log out and back in (or restart Hyprland) for environment changes, then run:"
+log "  hyprctl setcursor Adwaita 24"
