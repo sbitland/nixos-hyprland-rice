@@ -13,6 +13,7 @@ Tokyo Night inspired theme. The configs should work on other distributions too.
 | `nvim` | Neovim configuration based on [LazyVim](https://www.lazyvim.org/) |
 | `fastfetch` | Fastfetch system info config |
 | `sddm` | Optional SDDM login theme (`my-hyprlock`) |
+| `ly` | Optional ly display manager config and NixOS module |
 
 ## Installation
 
@@ -41,6 +42,8 @@ To copy the files instead of symlinking them:
 ./install.sh --dry-run        print what would be done, change nothing
 ./install.sh --no-backup      delete existing targets instead of backing up
 ./install.sh --sddm           also install the SDDM theme (needs root)
+./install.sh --ly             set up ly (NixOS hint or install config)
+./install.sh --ly-force       install ly config even on NixOS
 ./install.sh --help           show this help
 ```
 
@@ -82,6 +85,31 @@ skipped by default. Configure it declaratively instead, for example via
 `services.displayManager.sddm.theme`, or force a manual install with
 `./install.sh --sddm --sddm-force` (not recommended).
 
+## ly display manager
+
+`rice/ly` contains two options depending on your distribution:
+
+- `rice/ly/nixos.nix` — a NixOS module that enables ly with these settings
+  (matrix animation, big clock, etc.)
+- `rice/ly/config.ini` — the same settings as a plain ly config for other
+  distributions
+
+On NixOS, `/etc` is managed by the Nix store, so `./install.sh --ly` does not
+write the config. It prints the import path instead. Copy the module somewhere
+permanent and add it to your `configuration.nix`:
+
+```nix
+imports = [ ./ly.nix ];
+```
+
+If you already configure `services.displayManager.ly.settings`, you can still
+import the module: its values use `mkDefault`, so your own settings win.
+
+On other distributions, `./install.sh --ly` copies `rice/ly/config.ini` to
+`/etc/ly/config.ini`, backing up an existing file to
+`/etc/ly/config.ini.bak.<timestamp>`. Restart ly or reboot to apply it. Use
+`--ly-force` to write the config even on NixOS (not recommended).
+
 ## Repository layout
 
 ```text
@@ -91,6 +119,7 @@ skipped by default. Configure it declaratively instead, for example via
 └── rice/
     ├── fastfetch/
     ├── hypr/
+    ├── ly/
     ├── nvim/
     ├── rofi/
     ├── sddm/

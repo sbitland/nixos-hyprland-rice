@@ -15,11 +15,15 @@
 #   ./install.sh --dry-run        print what would be done, change nothing
 #   ./install.sh --no-backup      delete existing targets instead of backing up
 #   ./install.sh --sddm           also install the SDDM theme (needs root)
+#   ./install.sh --ly             set up ly: print the NixOS import on NixOS,
+#                                 install /etc/ly/config.ini elsewhere (needs root)
+#   ./install.sh --ly-force       install /etc/ly/config.ini even on NixOS
 #   ./install.sh --help           show this help
 #
-# The SDDM theme is skipped on NixOS because /usr/share and /etc are managed
-# by the Nix store. Configure it declaratively instead, or force it with
-# --sddm --sddm-force (not recommended).
+# On NixOS, /usr/share and /etc are managed by the Nix store, so the SDDM and
+# ly files are skipped. Configure them declaratively instead (for ly, import
+# rice/ly/nixos.nix), or force it with --sddm-force / --ly-force (not
+# recommended).
 
 set -euo pipefail
 
@@ -35,9 +39,11 @@ DRY_RUN=0
 DO_BACKUP=1
 INSTALL_SDDM=0
 SDDM_FORCE=0
+INSTALL_LY=0
+LY_FORCE=0
 
 usage() {
-  sed -n '3,22p' "$0" | sed -e 's/^# \{0,1\}//'
+  sed -n '3,26p' "$0" | sed -e 's/^# \{0,1\}//'
 }
 
 log()  { printf '%s\n' "$*"; }
@@ -63,6 +69,8 @@ while (( $# )); do
     --no-backup)    DO_BACKUP=0 ;;
     --sddm)         INSTALL_SDDM=1 ;;
     --sddm-force)   SDDM_FORCE=1 ;;
+    --ly)           INSTALL_LY=1 ;;
+    --ly-force)     INSTALL_LY=1; LY_FORCE=1 ;;
     -h|--help)      usage; exit 0 ;;
     *)              die "unknown option: $1 (try --help)" ;;
   esac
@@ -176,6 +184,61 @@ install_sddm_theme() {
 
 if (( INSTALL_SDDM )); then
   install_sddm_theme
+fi
+
+install_ly_config() {
+  local src="$RICE_DIR/ly/config.ini"
+  local module="$RICE_DIR/ly/nixos.nix"
+  local dest="/etc/ly/config.ini"
+  local -a SUDO=()
+
+  if [ -e /etc/NIXOS ] && (( ! LY_FORCE )); then
+    log ""
+    log "NixOS detected: not writing $dest (managed by the Nix store)."
+    log "Import the ly module instead, for example:"
+    log ""
+    log "  # configuration.nix"
+    log "  imports = [ $module ];"
+    log ""
+    log "Copy it somewhere permanent first if this checkout will move. Any"
+    log "services.displayManager.ly settings you already have take precedence."
+    log "Or re-run with --ly --ly-force to attempt a manual install."
+    return
+  fi
+
+  [ -f "$src" ] || { warn "rice/ly/config.ini not found, skipping ly"; return; }
+
+  if [ "$(id -u)" -ne 0 ]; then
+    command -v sudo >/dev/null 2>&1 || die "root or sudo is required for --ly"
+    SUDO=(sudo)
+  fi
+
+  log ""
+  log "Installing ly config (requires root)..."
+  run "${SUDO[@]}" mkdir -p -- /etc/ly
+
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    if (( DO_BACKUP )); then
+      local stamp
+      stamp="$(date +%Y%m%d-%H%M%S)"
+      log "backing up: $dest -> $dest.bak.$stamp"
+      run "${SUDO[@]}" cp -a -- "$dest" "$dest.bak.$stamp"
+    else
+      log "overwriting existing: $dest"
+    fi
+    # On NixOS the file is usually a symlink into the read-only Nix store.
+    if [ -L "$dest" ]; then
+      run "${SUDO[@]}" rm -f -- "$dest"
+    fi
+  fi
+
+  run "${SUDO[@]}" cp -- "$src" "$dest"
+  log "ly config installed: $dest"
+  log "Restart ly (or reboot) to apply it."
+}
+
+if (( INSTALL_LY )); then
+  install_ly_config
 fi
 
 # --- sanity checks ---------------------------------------------------------
