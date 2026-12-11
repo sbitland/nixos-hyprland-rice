@@ -93,11 +93,12 @@ hl.config({
     gaps_in          = 7,
     gaps_out         = 12,
 
-    border_size      = 0,
+    border_size      = 2,
 
     col              = {
-      active_border   = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
-      inactive_border = "rgba(595959aa)",
+      -- Tokyo Night accents: blue -> magenta gradient (matches Waybar)
+      active_border   = { colors = { "rgba(7aa2f7ee)", "rgba(ad8ee6ee)" }, angle = 45 },
+      inactive_border = "rgba(444b6aaa)",
     },
 
     -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
