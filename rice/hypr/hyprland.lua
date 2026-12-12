@@ -130,8 +130,11 @@ hl.config({
       size     = 12,
       passes   = 2,
       vibrancy = 0.1696,
-      -- Blur GTK menus/popups such as Waybar's power menu.
-      popups   = true,
+      -- Blur GTK menus/popups such as Waybar's power menu. Ignore the
+      -- transparent shadow/margin around a popup so the blurred area does
+      -- not extend past the visible menu.
+      popups             = true,
+      popups_ignorealpha = 0.5,
     },
   },
 
@@ -357,13 +360,14 @@ hl.window_rule({
 -- overlayLayerRule:set_enabled(false)
 
 -- Hyprland only blurs regular windows by default. Waybar and rofi are layer
--- surfaces, so they need explicit blur rules. ignore_alpha keeps the blur from
--- bleeding past rofi's rounded, semi-transparent corners.
+-- surfaces, so they need explicit blur rules. ignore_alpha keeps the blur
+-- from bleeding past their rounded, semi-transparent edges.
 hl.layer_rule({
-  name        = "blur-waybar",
-  match       = { namespace = "waybar" },
-  blur        = true,
-  blur_popups = true,
+  name         = "blur-waybar",
+  match        = { namespace = "waybar" },
+  blur         = true,
+  blur_popups  = true,
+  ignore_alpha = 0.1,
 })
 
 hl.layer_rule({

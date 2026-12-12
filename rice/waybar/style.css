@@ -21,6 +21,21 @@ window#waybar {
     color: @fg;
 }
 
+/* Tooltips (e.g. battery, clock) need a translucent surface of their own,
+   otherwise the opaque GTK default hides the blurred background. */
+tooltip {
+    background-color: rgba(16, 17, 25, 0.75);
+    color: @fg;
+    border: 1px solid @brblk;
+    border-radius: 8px;
+    padding: 6px 10px;
+    box-shadow: none;
+}
+
+tooltip label {
+    color: @fg;
+}
+
 #workspaces button {
     padding: 0 6px;
     color: @cyn;
@@ -139,14 +154,32 @@ button:hover {
 /* Translucent popup so Hyprland's blur_popups (layer rule "blur-waybar") shows through */
 window.popup {
     background-color: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* The GTK theme adds a CSD decoration/shadow margin around popups. That
+   margin becomes part of the popup surface, so Hyprland blurs a larger area
+   than the visible menu. Remove it. */
+decoration.popup,
+.popup decoration,
+decoration.tooltip,
+.tooltip decoration {
+    box-shadow: none;
+    margin: 0;
+    border: none;
 }
 
 menu {
-    background-color: rgba(16, 17, 25, 0.55);
+    background-color: rgba(16, 17, 25, 0.65);
     color: @fg;
     border: 1px solid @brblk;
     border-radius: 8px;
     padding: 4px;
+    margin: 0;
+    box-shadow: none;
 }
 
 menu menuitem {
