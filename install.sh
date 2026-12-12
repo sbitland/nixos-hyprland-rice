@@ -11,6 +11,7 @@
 #
 # Usage:
 #   ./install.sh                  symlink dotfiles into ~/.config (default)
+#   ./install.sh --update         git pull --ff-only, then refresh installed files
 #   ./install.sh --copy           copy dotfiles instead of symlinking
 #   ./install.sh --dry-run        print what would be done, change nothing
 #   ./install.sh --no-backup      delete existing targets instead of backing up
@@ -37,13 +38,14 @@ COMPONENTS=(fastfetch hypr nvim rofi waybar)
 MODE="symlink"
 DRY_RUN=0
 DO_BACKUP=1
+UPDATE=0
 INSTALL_SDDM=0
 SDDM_FORCE=0
 INSTALL_LY=0
 LY_FORCE=0
 
 usage() {
-  sed -n '3,26p' "$0" | sed -e 's/^# \{0,1\}//'
+  sed -n '3,27p' "$0" | sed -e 's/^# \{0,1\}//'
 }
 
 log()  { printf '%s\n' "$*"; }
@@ -61,11 +63,14 @@ run() {
   fi
 }
 
+ORIG_ARGS=("$@")
+
 while (( $# )); do
   case "$1" in
     -c|--copy)      MODE="copy" ;;
     -s|--symlink)   MODE="symlink" ;;
     -n|--dry-run)   DRY_RUN=1 ;;
+    -u|--update)    UPDATE=1 ;;
     --no-backup)    DO_BACKUP=0 ;;
     --sddm)         INSTALL_SDDM=1 ;;
     --sddm-force)   SDDM_FORCE=1 ;;
@@ -76,6 +81,26 @@ while (( $# )); do
   esac
   shift
 done
+
+# --update pulls the checkout first, then installs from the fresh copy. The
+# DOTFILES_UPDATE_DONE guard stops the re-executed script from pulling again.
+if (( UPDATE )) && [ -z "${DOTFILES_UPDATE_DONE:-}" ]; then
+  command -v git >/dev/null 2>&1 || die "--update needs git in PATH"
+  git -C "$SCRIPT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
+    || die "--update needs this script to live in a git checkout ($SCRIPT_DIR)"
+
+  log "Updating repository (git pull --ff-only)..."
+  if (( DRY_RUN )); then
+    run git -C "$SCRIPT_DIR" pull --ff-only
+  else
+    git -C "$SCRIPT_DIR" pull --ff-only \
+      || die "git pull failed: commit, stash, or resolve local changes, then re-run --update."
+    # A pull may replace this script. Re-exec the new copy so bash does not
+    # keep reading a file that changed underneath it.
+    export DOTFILES_UPDATE_DONE=1
+    exec bash "$SCRIPT_DIR/install.sh" "${ORIG_ARGS[@]}"
+  fi
+fi
 
 [ -d "$RICE_DIR" ] || die "rice/ directory not found next to this script ($RICE_DIR)"
 

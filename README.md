@@ -38,6 +38,7 @@ To copy the files instead of symlinking them:
 
 ```text
 ./install.sh                  symlink dotfiles into ~/.config (default)
+./install.sh --update         git pull --ff-only, then refresh installed files
 ./install.sh --copy           copy dotfiles instead of symlinking
 ./install.sh --dry-run        print what would be done, change nothing
 ./install.sh --no-backup      delete existing targets instead of backing up
@@ -46,6 +47,17 @@ To copy the files instead of symlinking them:
 ./install.sh --ly-force       install ly config even on NixOS
 ./install.sh --help           show this help
 ```
+
+### Updating
+
+```bash
+./install.sh --update
+```
+
+This fast-forwards the checkout with `git pull --ff-only` and re-applies the
+installation. It is mainly useful for `--copy` installs and for picking up
+newly added components; with the default symlink install, a plain `git pull`
+already updates the live configuration.
 
 After installing, log out and back in (or restart Hyprland), then run:
 
