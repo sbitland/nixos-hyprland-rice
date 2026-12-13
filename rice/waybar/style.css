@@ -71,6 +71,7 @@ button:hover {
 #disk,
 #network,
 #wireplumber,
+#backlight,
 #mpris,
 #tray {
     padding: 0 8px;
@@ -95,6 +96,11 @@ button:hover {
 #wireplumber.zero {
     color: @red;
     border-bottom: 0px solid @red;
+}
+
+#backlight {
+    color: @ylw;
+    border-bottom: 0px solid @ylw;
 }
 
 #mpris {

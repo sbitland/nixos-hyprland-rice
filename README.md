@@ -89,6 +89,10 @@ The Waybar gear (`custom/controlcenter`) toggles it. Quickshell is started with
 Hyprland; the module also starts it on demand if it is not running. The panel
 also closes with `Esc` or by clicking outside the card.
 
+Waybar also shows the current brightness next to the volume module. It reads
+the same backlight device as this panel, and scrolling it adjusts the level
+through `brightnessctl`, so the two always show the same number.
+
 The card is translucent and blurred by the layer rules in `hyprland.lua`
 (`quickshell:controlcenter` and `quickshell:notifications`). The blur uses
 `ignore_alpha`, so only the card is blurred rather than the whole screen.

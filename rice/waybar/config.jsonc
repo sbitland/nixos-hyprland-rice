@@ -18,6 +18,8 @@
         "custom/sep",
         "wireplumber",
         "custom/sep",
+        "backlight",
+        "custom/sep",
         "cpu",
         "custom/sep",
         "memory",
@@ -79,6 +81,21 @@
         // Volume levels: low / medium / high
         "format-icons": ["", "", ""],
         "on-click": "pavucontrol"
+    },
+
+    // Screen brightness. The Quickshell control center reads and writes the
+    // same device through brightnessctl, so the two stay in sync: Waybar polls
+    // the kernel value while scrolling applies changes via brightnessctl.
+    "backlight": {
+        "format": "{icon}  {percent}%",
+        "format-icons": ["󰃞", "󰃟", "󰃠"],
+        "interval": 1,
+        "tooltip-format": "Brightness: {percent}%",
+        // Use the same tool (and step) as the control center and the
+        // Hyprland brightness keys so every path stays consistent.
+        "on-scroll-up": "brightnessctl -e4 -n2 -q set 5%+",
+        "on-scroll-down": "brightnessctl -e4 -n2 -q set 5%-",
+        "on-click": "~/.config/waybar/scripts/controlcenter.sh"
     },
 
     "tray": {
