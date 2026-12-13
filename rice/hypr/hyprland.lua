@@ -49,6 +49,7 @@ local menu        = "rofi"
 --
 hl.on("hyprland.start", function()
   hl.exec_cmd("waybar")
+  hl.exec_cmd("qs -c controlcenter -n -d")
   hl.exec_cmd("waypaper --restore")
 end)
 
@@ -373,6 +374,23 @@ hl.layer_rule({
 hl.layer_rule({
   name         = "blur-rofi",
   match        = { namespace = "rofi" },
+  blur         = true,
+  ignore_alpha = 0.5,
+})
+
+-- Quickshell control center and notification popups. Both are full-size
+-- transparent layer surfaces, so ignore_alpha keeps the blur limited to the
+-- translucent cards instead of the whole screen.
+hl.layer_rule({
+  name         = "blur-controlcenter",
+  match        = { namespace = "^quickshell:controlcenter$" },
+  blur         = true,
+  ignore_alpha = 0.5,
+})
+
+hl.layer_rule({
+  name         = "blur-notifications",
+  match        = { namespace = "^quickshell:notifications$" },
   blur         = true,
   ignore_alpha = 0.5,
 })

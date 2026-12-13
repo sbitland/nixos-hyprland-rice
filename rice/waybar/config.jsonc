@@ -28,6 +28,8 @@
         "custom/sep",
         "clock",
         "custom/sep",
+        "custom/controlcenter",
+        "custom/sep",
         "custom/power",
         "custom/sep",
         "tray"
@@ -120,6 +122,12 @@
         "format": "Connected",
         "format-disconnected": "Disconnected ⚠"
     },
+
+  "custom/controlcenter": {
+    "format": " 󰒓 ",
+    "tooltip": false,
+    "on-click": "~/.config/waybar/scripts/controlcenter.sh"
+  },
 
   "custom/power": {
   "format": " 󰤆 ",

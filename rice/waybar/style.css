@@ -141,6 +141,15 @@ button:hover {
   color: @grn;
 }
 
+#custom-controlcenter {
+  color: @blu;
+  padding: 0 8px;
+}
+
+#custom-controlcenter:hover {
+  color: @white;
+}
+
 #custom-cpucat {
   font-family: "Waycat", monospace;
   font-size: 20px;

@@ -9,6 +9,7 @@ Tokyo Night inspired theme. The configs should work on other distributions too.
 | --- | --- |
 | `hypr` | Hyprland (`hyprland.lua`), Hyprlock and Hyprpaper configs |
 | `waybar` | Waybar status bar, Tokyo Night styling, custom power menu |
+| `quickshell` | Quickshell control center (Wi-Fi, Bluetooth, sound, brightness, notifications) |
 | `rofi` | Rofi launcher with a Tokyo Night theme |
 | `nvim` | Neovim configuration based on [LazyVim](https://www.lazyvim.org/) |
 | `fastfetch` | Fastfetch system info config |
@@ -71,15 +72,47 @@ After installing, log out and back in (or restart Hyprland), then run:
 hyprctl setcursor Adwaita 24
 ```
 
+## Control center
+
+`rice/quickshell/controlcenter` is a [Quickshell](https://quickshell.org/)
+control center that replaces the need for separate tray applets. It provides:
+
+- Wi-Fi on/off, scanning, and connecting (with an inline password prompt)
+- Bluetooth on/off, scanning, and connect/disconnect for paired devices
+- PipeWire output volume and mute
+- Screen brightness via `brightnessctl`
+- A notification daemon with history, per-notification dismiss, clear-all, and a
+  do-not-disturb toggle. New notifications also appear as toasts below Waybar.
+
+The Waybar gear (`custom/controlcenter`) toggles it. Quickshell is started with
+Hyprland; the module also starts it on demand if it is not running. The panel
+also closes with `Esc` or by clicking outside the card.
+
+The card is translucent and blurred by the layer rules in `hyprland.lua`
+(`quickshell:controlcenter` and `quickshell:notifications`). The blur uses
+`ignore_alpha`, so only the card is blurred rather than the whole screen.
+
+You can control it without Waybar:
+
+```bash
+qs -c controlcenter ipc call controlCenter toggle   # or open / close
+```
+
 ## Dependencies
 
 The script checks for these binaries and warns if they are missing:
 
 - `Hyprland` / `hyprctl` — the compositor
 - `waybar`
+- `quickshell` — the control center (`rice/quickshell`)
+- `brightnessctl` — the brightness slider
 - `rofi`
 - `neovim`
 - `fastfetch`
+
+The control center uses the running desktop services rather than shelling out
+for most features, so NetworkManager, BlueZ (the Bluetooth daemon), and
+PipeWire/WirePlumber need to be enabled.
 
 The Hyprland config also references:
 
@@ -139,6 +172,7 @@ On other distributions, `./install.sh --ly` copies `rice/ly/config.ini` to
     ├── hypr/
     ├── ly/
     ├── nvim/
+    ├── quickshell/
     ├── rofi/
     ├── sddm/
     ├── wallpaper/

@@ -1,0 +1,7 @@
+module controlcenter.components
+
+singleton Theme 1.0 Theme.qml
+Card 1.0 Card.qml
+ToggleSwitch 1.0 ToggleSwitch.qml
+Slider 1.0 Slider.qml
+IconButton 1.0 IconButton.qml

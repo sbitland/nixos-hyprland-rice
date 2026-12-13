@@ -33,7 +33,7 @@ RICE_DIR="$SCRIPT_DIR/rice"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # Folders inside rice/ that belong in ~/.config/<name>.
-COMPONENTS=(fastfetch hypr nvim rofi waybar)
+COMPONENTS=(fastfetch hypr nvim quickshell rofi waybar)
 
 MODE="symlink"
 DRY_RUN=0
@@ -305,6 +305,8 @@ check_binary waybar    "install waybar"
 check_binary rofi      "install rofi"
 check_binary nvim      "install neovim"
 check_binary fastfetch "install fastfetch"
+check_binary quickshell    "install quickshell (control center)"
+check_binary brightnessctl "install brightnessctl (brightness slider)"
 
 # hyprland.lua sets XCURSOR_THEME=Adwaita. Without that theme Hyprland falls
 # back to its built-in logo cursor.
