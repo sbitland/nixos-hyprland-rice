@@ -176,6 +176,30 @@ for component in "${COMPONENTS[@]}"; do
   install_component "$component"
 done
 
+# The hyprlock configs reference the wallpaper as ~/wallpaper/<file>, which
+# hyprlock expands to the current user's home directory. Install the copy
+# shipped in rice/wallpaper unless the user already has a file with that name.
+install_wallpaper() {
+  local src="$RICE_DIR/wallpaper/wallhaven-eo2qdo.png"
+  local dest="$HOME/wallpaper/wallhaven-eo2qdo.png"
+
+  if [ ! -f "$src" ]; then
+    warn "rice/wallpaper/wallhaven-eo2qdo.png not found, skipping wallpaper"
+    return
+  fi
+
+  if [ -f "$dest" ]; then
+    log "wallpaper already present: $dest"
+    return
+  fi
+
+  log "installing wallpaper: $dest"
+  run mkdir -p -- "$HOME/wallpaper"
+  run cp -- "$src" "$dest"
+}
+
+install_wallpaper
+
 install_sddm_theme() {
   local theme_src="$RICE_DIR/sddm/my-hyprlock"
   local theme_dest="/usr/share/sddm/themes/my-hyprlock"

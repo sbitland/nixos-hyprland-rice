@@ -12,6 +12,7 @@ Tokyo Night inspired theme. The configs should work on other distributions too.
 | `rofi` | Rofi launcher with a Tokyo Night theme |
 | `nvim` | Neovim configuration based on [LazyVim](https://www.lazyvim.org/) |
 | `fastfetch` | Fastfetch system info config |
+| `wallpaper` | Hyprlock wallpaper, installed to `~/wallpaper` |
 | `sddm` | Optional SDDM login theme (`my-hyprlock`) |
 | `ly` | Optional ly display manager config and NixOS module |
 
@@ -27,6 +28,11 @@ By default, `install.sh` symlinks each app folder in `rice/` into
 `~/.config/<app>`. This means a `git pull` immediately updates your live
 configuration. Any existing files are moved to
 `~/.config/.dotfiles-backup/<timestamp>/` first, so nothing is lost.
+
+The lock-screen wallpaper is copied to `~/wallpaper/wallhaven-eo2qdo.png` if
+that file does not already exist. The Hyprlock configs reference it as
+`~/wallpaper/wallhaven-eo2qdo.png`, which resolves to the current user's home
+directory.
 
 To copy the files instead of symlinking them:
 
@@ -135,6 +141,7 @@ On other distributions, `./install.sh --ly` copies `rice/ly/config.ini` to
     ├── nvim/
     ├── rofi/
     ├── sddm/
+    ├── wallpaper/
     └── waybar/
 ```
 
