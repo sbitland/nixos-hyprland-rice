@@ -150,51 +150,11 @@ ShellRoot {
                     onClicked: {}
                 }
 
-                Item {
-                    id: titleRow
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 12
-                    anchors.topMargin: 13
-                    height: 26
-
-                    Text {
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Control Center"
-                        color: Theme.fg
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 15
-                        font.bold: true
-                    }
-
-                    IconButton {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        icon: "󰅖"
-                        onClicked: root.close()
-                    }
-                }
-
-                Rectangle {
-                    id: separator
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.top: titleRow.bottom
-                    anchors.leftMargin: 16
-                    anchors.rightMargin: 16
-                    anchors.topMargin: 8
-                    height: 1
-                    color: Theme.dim
-                }
-
                 Flickable {
                     id: scroll
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.top: separator.bottom
+                    anchors.top: parent.top
                     anchors.bottom: footerSeparator.top
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
