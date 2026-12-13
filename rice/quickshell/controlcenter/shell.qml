@@ -195,11 +195,11 @@ ShellRoot {
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.top: separator.bottom
-                    anchors.bottom: parent.bottom
+                    anchors.bottom: footerSeparator.top
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
                     anchors.topMargin: 10
-                    anchors.bottomMargin: 12
+                    anchors.bottomMargin: 10
 
                     contentWidth: width
                     contentHeight: sections.implicitHeight
@@ -238,6 +238,29 @@ ShellRoot {
                             onDndRequested: value => root.dnd = value
                         }
                     }
+                }
+
+                Rectangle {
+                    id: footerSeparator
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: powerRow.top
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 16
+                    anchors.bottomMargin: 8
+                    height: 1
+                    color: Theme.dim
+                }
+
+                PowerRow {
+                    id: powerRow
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    anchors.bottomMargin: 8
+                    onCloseRequested: root.close()
                 }
             }
         }

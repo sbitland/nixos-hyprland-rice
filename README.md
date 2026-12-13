@@ -8,7 +8,7 @@ Tokyo Night inspired theme. The configs should work on other distributions too.
 | Component | Description |
 | --- | --- |
 | `hypr` | Hyprland (`hyprland.lua`), Hyprlock and Hyprpaper configs |
-| `waybar` | Waybar status bar, Tokyo Night styling, custom power menu |
+| `waybar` | Waybar status bar and Tokyo Night styling |
 | `quickshell` | Quickshell control center (Wi-Fi, Bluetooth, sound, brightness, notifications) |
 | `rofi` | Rofi launcher with a Tokyo Night theme |
 | `nvim` | Neovim configuration based on [LazyVim](https://www.lazyvim.org/) |
@@ -83,6 +83,7 @@ control center that replaces the need for separate tray applets. It provides:
 - Screen brightness via `brightnessctl`
 - A notification daemon with history, per-notification dismiss, clear-all, and a
   do-not-disturb toggle. New notifications also appear as toasts below Waybar.
+- Session actions in a fixed footer: lock, sleep, log out, restart, and shut down.
 
 The Waybar gear (`custom/controlcenter`) toggles it. Quickshell is started with
 Hyprland; the module also starts it on demand if it is not running. The panel

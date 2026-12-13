@@ -131,7 +131,7 @@ hl.config({
       size     = 12,
       passes   = 2,
       vibrancy = 0.1696,
-      -- Blur GTK menus/popups such as Waybar's power menu. Ignore the
+      -- Blur GTK menus/popups such as Waybar's tray menus. Ignore the
       -- transparent shadow/margin around a popup so the blurred area does
       -- not extend past the visible menu.
       popups             = true,
