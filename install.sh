@@ -86,15 +86,16 @@ done
 # DOTFILES_UPDATE_DONE guard stops the re-executed script from pulling again.
 if (( UPDATE )) && [ -z "${DOTFILES_UPDATE_DONE:-}" ]; then
   command -v git >/dev/null 2>&1 || die "--update needs git in PATH"
-  git -C "$SCRIPT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
+  GIT=(git -c safe.directory="$SCRIPT_DIR" -C "$SCRIPT_DIR")
+  "${GIT[@]}" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
     || die "--update needs this script to live in a git checkout ($SCRIPT_DIR)"
 
   log "Updating repository (git pull --ff-only)..."
   if (( DRY_RUN )); then
-    run git -C "$SCRIPT_DIR" pull --ff-only
+    run "${GIT[@]}" pull --ff-only
   else
-    git -C "$SCRIPT_DIR" pull --ff-only \
-      || die "git pull failed: commit, stash, or resolve local changes, then re-run --update."
+    "${GIT[@]}" pull --ff-only \
+      || die "git pull failed: commit, stash, resolve local changes, or fix repository permissions, then re-run --update."
     # A pull may replace this script. Re-exec the new copy so bash does not
     # keep reading a file that changed underneath it.
     export DOTFILES_UPDATE_DONE=1
@@ -179,6 +180,64 @@ done
 # The hyprlock configs reference the wallpaper as ~/wallpaper/<file>, which
 # hyprlock expands to the current user's home directory. Install the copy
 # shipped in rice/wallpaper unless the user already has a file with that name.
+is_vm() {
+  if command -v systemd-detect-virt >/dev/null 2>&1; then
+    systemd-detect-virt --vm --quiet
+    return
+  fi
+  # Fallback heuristics when systemd-detect-virt is unavailable.
+  local product
+  for product in /sys/class/dmi/id/product_name /sys/class/dmi/id/sys_vendor; do
+    if [ -r "$product" ] && grep -Eqi 'kvm|qemu|virtualbox|vmware|hyper-v|xen|bochs|parallels' "$product"; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+apply_wallpaper() {
+  local wallpaper="$1"
+
+  if ! command -v waypaper >/dev/null 2>&1; then
+    warn "waypaper not found in PATH, skipping wallpaper apply"
+    return
+  fi
+
+  if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${DISPLAY:-}" ]; then
+    log "no graphical session detected, skipping wallpaper apply"
+    return
+  fi
+
+  log "applying wallpaper with waypaper: $wallpaper"
+  if (( DRY_RUN )); then
+    run waypaper --wallpaper "$wallpaper"
+    return
+  fi
+
+  if is_vm; then
+    # VM fix: hyprpaper can fail to initialize on virtualized GPUs, and
+    # waypaper 2.8 uses old hyprpaper IPC incompatible with hyprpaper 0.8.x.
+    # Save/apply via waypaper quietly, then apply directly via hyprpaper 0.8+ IPC.
+    waypaper --wallpaper "$wallpaper" >/dev/null 2>&1 \
+      || warn "waypaper failed to apply wallpaper (is the wallpaper backend running?)"
+
+    local backend
+    backend="$(awk -F' = ' '/^backend[[:space:]]*=/{gsub(/[[:space:]]/, "", $2); print $2; exit}' "${XDG_CONFIG_HOME:-$HOME/.config}/waypaper/config.ini" 2>/dev/null || true)"
+    if [ "$backend" = "hyprpaper" ] && command -v hyprctl >/dev/null 2>&1; then
+      if ! pgrep -x hyprpaper >/dev/null 2>&1 && command -v hyprpaper >/dev/null 2>&1; then
+        hyprpaper >/dev/null 2>&1 &
+        disown 2>/dev/null || true
+        sleep 1
+      fi
+      hyprctl hyprpaper wallpaper ",$wallpaper,cover" >/dev/null 2>&1 || true
+    fi
+  else
+    # Real hardware: apply normally via waypaper.
+    waypaper --wallpaper "$wallpaper" \
+      || warn "waypaper failed to apply wallpaper"
+  fi
+}
+
 install_wallpaper() {
   local src="$RICE_DIR/wallpaper/wallhaven-eo2qdo.png"
   local dest="$HOME/wallpaper/wallhaven-eo2qdo.png"
@@ -190,12 +249,13 @@ install_wallpaper() {
 
   if [ -f "$dest" ]; then
     log "wallpaper already present: $dest"
-    return
+  else
+    log "installing wallpaper: $dest"
+    run mkdir -p -- "$HOME/wallpaper"
+    run cp -- "$src" "$dest"
   fi
 
-  log "installing wallpaper: $dest"
-  run mkdir -p -- "$HOME/wallpaper"
-  run cp -- "$src" "$dest"
+  apply_wallpaper "$dest"
 }
 
 install_wallpaper
@@ -326,15 +386,4 @@ if (( ! cursor_theme_found )); then
   warn "cursor theme 'Adwaita' not found (XCURSOR_THEME in hyprland.lua)."
   warn "Hyprland will fall back to its logo cursor until it is installed:"
   warn "  NixOS:         add adwaita-icon-theme to environment.systemPackages"
-  warn "                 or: nix-env -iA nixos.adwaita-icon-theme"
-  warn "  Arch:          sudo pacman -S adwaita-icon-theme"
-  warn "  Debian/Ubuntu: sudo apt install adwaita-icon-theme"
-fi
-
-log ""
-log "Done."
-if [ -n "$BACKUP_DIR" ]; then
-  log "Backups of replaced files: $BACKUP_DIR"
-fi
-log "Log out and back in (or restart Hyprland) for environment changes, then run:"
-log "  hyprctl setcursor Adwaita 24"
+  warn "                                                                                                                                                                                                                                                                                                                                                                                                                    

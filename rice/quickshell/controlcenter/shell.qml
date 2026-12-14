@@ -120,8 +120,11 @@ ShellRoot {
             Rectangle {
                 id: sheet
 
+                readonly property real maxHeight: Math.min(panel.height - 16, 690)
+                readonly property real wantedHeight: 10 + sections.implicitHeight + 10 + 1 + 8 + powerRow.implicitHeight + 8
+
                 width: Math.min(380, panel.width - 24)
-                height: Math.min(panel.height - 16, 690)
+                height: Math.min(maxHeight, wantedHeight)
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.rightMargin: 12

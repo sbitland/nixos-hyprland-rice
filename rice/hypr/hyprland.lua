@@ -50,7 +50,7 @@ local menu        = "rofi"
 hl.on("hyprland.start", function()
   hl.exec_cmd("waybar")
   hl.exec_cmd("qs -c controlcenter -n -d")
-  hl.exec_cmd("waypaper --restore")
+  hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/apply-wallpaper.sh")
 end)
 
 
