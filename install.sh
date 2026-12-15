@@ -177,6 +177,17 @@ for component in "${COMPONENTS[@]}"; do
   install_component "$component"
 done
 
+# Apply the cursor theme now so it takes effect without a manual step.
+if command -v hyprctl >/dev/null 2>&1; then
+  if (( DRY_RUN )); then
+    printf '[dry-run] %q %q %q %q\n' hyprctl setcursor Adwaita 24
+  elif hyprctl setcursor Adwaita 24 >/dev/null 2>&1; then
+    log "cursor set: Adwaita 24"
+  else
+    warn "could not set cursor now (Hyprland not running?)"
+  fi
+fi
+
 # The hyprlock configs reference the wallpaper as ~/wallpaper/<file>, which
 # hyprlock expands to the current user's home directory. Install the copy
 # shipped in rice/wallpaper unless the user already has a file with that name.
@@ -386,4 +397,13 @@ if (( ! cursor_theme_found )); then
   warn "cursor theme 'Adwaita' not found (XCURSOR_THEME in hyprland.lua)."
   warn "Hyprland will fall back to its logo cursor until it is installed:"
   warn "  NixOS:         add adwaita-icon-theme to environment.systemPackages"
-  warn "                                                                                                                                                                                                                                                                                                                                                                                                                    
+  warn "                 or: nix-env -iA nixos.adwaita-icon-theme"
+  warn "  Arch:          sudo pacman -S adwaita-icon-theme"
+  warn "  Debian/Ubuntu: sudo apt install adwaita-icon-theme"
+fi
+
+log ""
+log "Done."
+if [ -n "$BACKUP_DIR" ]; then
+  log "Backups of replaced files: $BACKUP_DIR"
+fi
