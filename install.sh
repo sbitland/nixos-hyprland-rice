@@ -33,7 +33,7 @@ RICE_DIR="$SCRIPT_DIR/rice"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 # Folders inside rice/ that belong in ~/.config/<name>.
-COMPONENTS=(fastfetch hypr nvim quickshell rofi waybar)
+COMPONENTS=(fastfetch hypr kitty nvim quickshell rofi waybar)
 
 MODE="symlink"
 DRY_RUN=0

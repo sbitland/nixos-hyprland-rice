@@ -8,6 +8,7 @@ Tokyo Night inspired theme. The configs should work on other distributions too.
 | Component | Description |
 | --- | --- |
 | `hypr` | Hyprland (`hyprland.lua`), Hyprlock and Hyprpaper configs |
+| `kitty` | Kitty terminal config and current theme |
 | `waybar` | Waybar status bar and Tokyo Night styling |
 | `quickshell` | Quickshell control center (Wi-Fi, Bluetooth, sound, brightness, notifications) |
 | `rofi` | Rofi launcher with a Tokyo Night theme |
@@ -175,6 +176,7 @@ On other distributions, `./install.sh --ly` copies `rice/ly/config.ini` to
 └── rice/
     ├── fastfetch/
     ├── hypr/
+    ├── kitty/
     ├── ly/
     ├── nvim/
     ├── quickshell/
