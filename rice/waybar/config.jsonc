@@ -6,7 +6,7 @@
     "spacing": 4,
 
     "modules-left": [
-        "custom/arch",
+        "custom/opencode",
         "ext/workspaces",
         "custom/sep",
         "mpris"
@@ -44,9 +44,11 @@
         }
     },
 
-    "custom/arch": {
+    // NixOS glyph toggles the Quickshell OpenCode chat panel.
+    "custom/opencode": {
         "format": "  ",
-        "tooltip": false
+        "tooltip": false,
+        "on-click": "~/.config/waybar/scripts/opencode.sh"
     },
 
     "custom/cpucat": {

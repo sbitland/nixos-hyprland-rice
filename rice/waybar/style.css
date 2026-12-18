@@ -142,9 +142,13 @@ button:hover {
     border-bottom: 0px solid @blu;
 }
 
-#custom-arch {
+#custom-opencode {
   font-size: 15px;
   color: @grn;
+}
+
+#custom-opencode:hover {
+  color: @white;
 }
 
 #custom-controlcenter {

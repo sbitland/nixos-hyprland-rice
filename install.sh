@@ -376,7 +376,8 @@ check_binary waybar    "install waybar"
 check_binary rofi      "install rofi"
 check_binary nvim      "install neovim"
 check_binary fastfetch "install fastfetch"
-check_binary quickshell    "install quickshell (control center)"
+check_binary quickshell    "install quickshell (control center and OpenCode chat)"
+check_binary opencode      "install opencode (chat panel backend)"
 check_binary brightnessctl "install brightnessctl (brightness slider)"
 
 # hyprland.lua sets XCURSOR_THEME=Adwaita. Without that theme Hyprland falls

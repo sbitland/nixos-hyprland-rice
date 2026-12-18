@@ -10,7 +10,7 @@ Tokyo Night inspired theme. The configs should work on other distributions too.
 | `hypr` | Hyprland (`hyprland.lua`), Hyprlock and Hyprpaper configs |
 | `kitty` | Kitty terminal config and current theme |
 | `waybar` | Waybar status bar and Tokyo Night styling |
-| `quickshell` | Quickshell control center (Wi-Fi, Bluetooth, sound, brightness, notifications) |
+| `quickshell` | Quickshell control center (Wi-Fi, Bluetooth, sound, brightness, notifications) and OpenCode chat panel |
 | `rofi` | Rofi launcher with a Tokyo Night theme |
 | `nvim` | Neovim configuration based on [LazyVim](https://www.lazyvim.org/) |
 | `fastfetch` | Fastfetch system info config |
@@ -104,13 +104,44 @@ You can control it without Waybar:
 qs -c controlcenter ipc call controlCenter toggle   # or open / close
 ```
 
+## OpenCode chat
+
+The NixOS glyph on the left of Waybar (`custom/opencode`) toggles a Quickshell
+chat panel backed by [OpenCode](https://opencode.ai/). It talks to the local
+OpenCode service through its HTTP API, so sessions, models, agents, tool calls,
+permission prompts and history are the same as in the TUI — just in a GUI.
+
+The panel shows a session list, streams assistant replies and reasoning, renders
+markdown, and lets you switch model/agent, run slash commands, interrupt a
+response, compact context and answer permission requests. Enter sends,
+Shift+Enter inserts a newline, and `Esc` closes the panel.
+
+The service address and password are read at runtime from
+`~/.local/state/opencode/service.json` (or `OPENCODE_URL` and
+`OPENCODE_PASSWORD`), so nothing secret is stored in the dotfiles. Start
+`opencode` at least once to create that file. Quickshell is started with
+Hyprland, and the Waybar module also starts it on demand.
+
+The card uses layer namespace `quickshell:opencode`, with a matching blur rule
+in `hyprland.lua`.
+
+You can also control it directly:
+
+```bash
+qs -c opencode ipc call opencodeChat toggle   # or open / close
+```
+
+A Hyprland global shortcut named `opencodeChatToggle` is registered by
+Quickshell and can be bound in `hyprland.lua`.
+
 ## Dependencies
 
 The script checks for these binaries and warns if they are missing:
 
 - `Hyprland` / `hyprctl` — the compositor
 - `waybar`
-- `quickshell` — the control center (`rice/quickshell`)
+- `quickshell` — the control center and OpenCode chat panel (`rice/quickshell`)
+- `opencode` — the local AI service used by the chat panel
 - `brightnessctl` — the brightness slider
 - `rofi`
 - `neovim`

@@ -1,0 +1,6 @@
+module opencode.components
+
+singleton Theme 1.0 Theme.qml
+IconButton 1.0 IconButton.qml
+Dropdown 1.0 Dropdown.qml
+Message 1.0 Message.qml

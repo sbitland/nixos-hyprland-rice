@@ -50,6 +50,7 @@ local menu        = "rofi"
 hl.on("hyprland.start", function()
   hl.exec_cmd("waybar")
   hl.exec_cmd("qs -c controlcenter -n -d")
+  hl.exec_cmd("qs -c opencode -n -d")
   hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/apply-wallpaper.sh")
 end)
 
@@ -391,6 +392,14 @@ hl.layer_rule({
 hl.layer_rule({
   name         = "blur-notifications",
   match        = { namespace = "^quickshell:notifications$" },
+  blur         = true,
+  ignore_alpha = 0.5,
+})
+
+-- OpenCode chat panel: same translucent-card treatment as the control center.
+hl.layer_rule({
+  name         = "blur-opencode",
+  match        = { namespace = "^quickshell:opencode$" },
   blur         = true,
   ignore_alpha = 0.5,
 })

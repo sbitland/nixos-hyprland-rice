@@ -1,0 +1,3 @@
+module opencode.services
+
+singleton OpenCode 1.0 OpenCode.qml
