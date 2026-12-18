@@ -104,9 +104,9 @@ ShellRoot {
             Rectangle {
                 id: card
                 anchors.top: parent.top
-                anchors.right: parent.right
+                anchors.left: parent.left
                 anchors.bottom: parent.bottom
-                anchors.rightMargin: 12
+                anchors.leftMargin: 12
                 anchors.bottomMargin: 12
                 width: Math.min(800, parent.width - 24)
                 radius: 16
@@ -116,7 +116,7 @@ ShellRoot {
 
                 opacity: root.opened ? 1 : 0
                 scale: root.opened ? 1 : 0.98
-                transformOrigin: Item.TopRight
+                transformOrigin: Item.TopLeft
 
                 Behavior on opacity {
                     NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
