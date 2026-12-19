@@ -14,29 +14,26 @@
 -- Create your files separately and then require them like this:
 -- require("myColors")
 
-
 ------------------
 ---- MONITORS ----
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 hl.monitor({
-  output   = "",
-  mode     = "preferred",
-  position = "auto",
-  scale    = "auto",
+	output = "",
+	mode = "preferred",
+	position = "auto",
+	scale = "auto",
 })
-
 
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
 
 -- Set programs that you use
-local terminal    = "kitty"
+local terminal = "kitty"
 local fileManager = "thunar"
-local menu        = "rofi"
-
+local menu = "rofi"
 
 -------------------
 ---- AUTOSTART ----
@@ -48,12 +45,11 @@ local menu        = "rofi"
 -- Or execute your favorite apps at launch like this:
 --
 hl.on("hyprland.start", function()
-  hl.exec_cmd("waybar")
-  hl.exec_cmd("qs -c controlcenter -n -d")
-  hl.exec_cmd("qs -c opencode -n -d")
-  hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/apply-wallpaper.sh")
+	hl.exec_cmd("waybar")
+	hl.exec_cmd("qs -c controlcenter -n -d")
+	hl.exec_cmd("qs -c opencode -n -d")
+	hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/apply-wallpaper.sh")
 end)
-
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
@@ -64,7 +60,6 @@ end)
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
-
 
 -----------------------
 ----- PERMISSIONS -----
@@ -84,65 +79,64 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
 -- hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 
-
 -----------------------
 ---- LOOK AND FEEL ----
 -----------------------
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
-  general = {
-    gaps_in          = 7,
-    gaps_out         = 12,
+	general = {
+		gaps_in = 7,
+		gaps_out = 12,
 
-    border_size      = 2,
+		border_size = 2,
 
-    col              = {
-      -- Tokyo Night accents: blue -> magenta gradient (matches Waybar)
-      active_border   = { colors = { "rgba(7aa2f7ee)", "rgba(ad8ee6ee)" }, angle = 45 },
-      inactive_border = "rgba(444b6aaa)",
-    },
+		col = {
+			-- Tokyo Night accents: blue -> magenta gradient (matches Waybar)
+			active_border = { colors = { "rgba(7aa2f7ee)", "rgba(ad8ee6ee)" }, angle = 45 },
+			inactive_border = "rgba(444b6aaa)",
+		},
 
-    -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
-    resize_on_border = false,
+		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps
+		resize_on_border = false,
 
-    -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
-    allow_tearing    = false,
+		-- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
+		allow_tearing = false,
 
-    layout           = "dwindle",
-  },
+		layout = "dwindle",
+	},
 
-  decoration = {
-    rounding         = 9,
-    rounding_power   = 2,
+	decoration = {
+		rounding = 9,
+		rounding_power = 2,
 
-    -- Change transparency of focused and unfocused windows
-    active_opacity   = 1.0,
-    inactive_opacity = 1.0,
+		-- Change transparency of focused and unfocused windows
+		active_opacity = 1.0,
+		inactive_opacity = 1.0,
 
-    shadow           = {
-      enabled      = true,
-      range        = 12,
-      render_power = 4,
-      color        = 0xee1a1a1a,
-    },
+		shadow = {
+			enabled = true,
+			range = 12,
+			render_power = 4,
+			color = 0xee1a1a1a,
+		},
 
-    blur             = {
-      enabled  = true,
-      size     = 12,
-      passes   = 2,
-      vibrancy = 0.1696,
-      -- Blur GTK menus/popups such as Waybar's tray menus. Ignore the
-      -- transparent shadow/margin around a popup so the blurred area does
-      -- not extend past the visible menu.
-      popups             = true,
-      popups_ignorealpha = 0.5,
-    },
-  },
+		blur = {
+			enabled = true,
+			size = 12,
+			passes = 2,
+			vibrancy = 0.1696,
+			-- Blur GTK menus/popups such as Waybar's tray menus. Ignore the
+			-- transparent shadow/margin around a popup so the blurred area does
+			-- not extend past the visible menu.
+			popups = true,
+			popups_ignorealpha = 0.5,
+		},
+	},
 
-  animations = {
-    enabled = true,
-  },
+	animations = {
+		enabled = true,
+	},
 })
 
 -- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
@@ -191,23 +185,23 @@ hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "smooth" })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
-  dwindle = {
-    preserve_split = true, -- You probably want this
-  },
+	dwindle = {
+		preserve_split = true, -- You probably want this
+	},
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
 hl.config({
-  master = {
-    new_status = "master",
-  },
+	master = {
+		new_status = "master",
+	},
 })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/ for more
 hl.config({
-  scrolling = {
-    fullscreen_on_one_column = true,
-  },
+	scrolling = {
+		fullscreen_on_one_column = true,
+	},
 })
 
 ----------------
@@ -215,48 +209,46 @@ hl.config({
 ----------------
 
 hl.config({
-  misc = {
-    force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
-    disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
-  },
+	misc = {
+		force_default_wallpaper = -1, -- Set to 0 or 1 to disable the anime mascot wallpapers
+		disable_hyprland_logo = false, -- If true disables the random hyprland logo / anime girl background. :(
+	},
 })
-
 
 ---------------
 ---- INPUT ----
 ---------------
 
 hl.config({
-  input = {
-    kb_layout    = "us",
-    kb_variant   = "",
-    kb_model     = "",
-    kb_options   = "",
-    kb_rules     = "",
+	input = {
+		kb_layout = "us",
+		kb_variant = "",
+		kb_model = "",
+		kb_options = "",
+		kb_rules = "",
 
-    follow_mouse = 1,
+		follow_mouse = 1,
 
-    sensitivity  = 0, -- -1.0 - 1.0, 0 means no modification.
+		sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
-    touchpad     = {
-      natural_scroll = false,
-    },
-  },
+		touchpad = {
+			natural_scroll = false,
+		},
+	},
 })
 
 hl.gesture({
-  fingers = 3,
-  direction = "horizontal",
-  action = "workspace"
+	fingers = 3,
+	direction = "horizontal",
+	action = "workspace",
 })
 
 -- Example per-device config
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
 hl.device({
-  name        = "epic-mouse-v1",
-  sensitivity = -0.5,
+	name = "epic-mouse-v1",
+	sensitivity = -0.5,
 })
-
 
 ---------------------
 ---- KEYBINDINGS ----
@@ -267,8 +259,10 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 local closeWindowBind = hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M",
-  hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(
+	mainMod .. " + M",
+	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
+)
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))
@@ -280,13 +274,14 @@ hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
+hl.bind("SUPER + N", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy')) --
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
-  local key = i % 10 -- 10 maps to key 0
-  hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-  hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+	local key = i % 10 -- 10 maps to key 0
+	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
+	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
 
 -- Example special workspace (scratchpad)
@@ -302,14 +297,26 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-  { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-  { locked = true, repeating = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-  { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-  { locked = true, repeating = true })
+hl.bind(
+	"XF86AudioRaiseVolume",
+	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
+	{ locked = true, repeating = true }
+)
+hl.bind(
+	"XF86AudioLowerVolume",
+	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
+	{ locked = true, repeating = true }
+)
+hl.bind(
+	"XF86AudioMute",
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
+	{ locked = true, repeating = true }
+)
+hl.bind(
+	"XF86AudioMicMute",
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+	{ locked = true, repeating = true }
+)
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
 
@@ -318,7 +325,6 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
-
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -330,27 +336,27 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 -- Example window rules that are useful
 
 local suppressMaximizeRule = hl.window_rule({
-  -- Ignore maximize requests from all apps. You'll probably like this.
-  name           = "suppress-maximize-events",
-  match          = { class = ".*" },
+	-- Ignore maximize requests from all apps. You'll probably like this.
+	name = "suppress-maximize-events",
+	match = { class = ".*" },
 
-  suppress_event = "maximize",
+	suppress_event = "maximize",
 })
 -- suppressMaximizeRule:set_enabled(false)
 
 hl.window_rule({
-  -- Fix some dragging issues with XWayland
-  name     = "fix-xwayland-drags",
-  match    = {
-    class      = "^$",
-    title      = "^$",
-    xwayland   = true,
-    float      = true,
-    fullscreen = false,
-    pin        = false,
-  },
+	-- Fix some dragging issues with XWayland
+	name = "fix-xwayland-drags",
+	match = {
+		class = "^$",
+		title = "^$",
+		xwayland = true,
+		float = true,
+		fullscreen = false,
+		pin = false,
+	},
 
-  no_focus = true,
+	no_focus = true,
 })
 
 -- Layer rules also return a handle.
@@ -365,50 +371,50 @@ hl.window_rule({
 -- surfaces, so they need explicit blur rules. ignore_alpha keeps the blur
 -- from bleeding past their rounded, semi-transparent edges.
 hl.layer_rule({
-  name         = "blur-waybar",
-  match        = { namespace = "waybar" },
-  blur         = true,
-  blur_popups  = true,
-  ignore_alpha = 0.1,
+	name = "blur-waybar",
+	match = { namespace = "waybar" },
+	blur = true,
+	blur_popups = true,
+	ignore_alpha = 0.1,
 })
 
 hl.layer_rule({
-  name         = "blur-rofi",
-  match        = { namespace = "rofi" },
-  blur         = true,
-  ignore_alpha = 0.5,
+	name = "blur-rofi",
+	match = { namespace = "rofi" },
+	blur = true,
+	ignore_alpha = 0.5,
 })
 
 -- Quickshell control center and notification popups. Both are full-size
 -- transparent layer surfaces, so ignore_alpha keeps the blur limited to the
 -- translucent cards instead of the whole screen.
 hl.layer_rule({
-  name         = "blur-controlcenter",
-  match        = { namespace = "^quickshell:controlcenter$" },
-  blur         = true,
-  ignore_alpha = 0.5,
+	name = "blur-controlcenter",
+	match = { namespace = "^quickshell:controlcenter$" },
+	blur = true,
+	ignore_alpha = 0.5,
 })
 
 hl.layer_rule({
-  name         = "blur-notifications",
-  match        = { namespace = "^quickshell:notifications$" },
-  blur         = true,
-  ignore_alpha = 0.5,
+	name = "blur-notifications",
+	match = { namespace = "^quickshell:notifications$" },
+	blur = true,
+	ignore_alpha = 0.5,
 })
 
 -- OpenCode chat panel: same translucent-card treatment as the control center.
 hl.layer_rule({
-  name         = "blur-opencode",
-  match        = { namespace = "^quickshell:opencode$" },
-  blur         = true,
-  ignore_alpha = 0.5,
+	name = "blur-opencode",
+	match = { namespace = "^quickshell:opencode$" },
+	blur = true,
+	ignore_alpha = 0.5,
 })
 
 -- Hyprland-run windowrule
 hl.window_rule({
-  name  = "move-hyprland-run",
-  match = { class = "hyprland-run" },
+	name = "move-hyprland-run",
+	match = { class = "hyprland-run" },
 
-  move  = "20 monitor_h-120",
-  float = true,
+	move = "20 monitor_h-120",
+	float = true,
 })

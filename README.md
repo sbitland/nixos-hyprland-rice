@@ -3,6 +3,10 @@
 My personal [Hyprland](https://hypr.land/) desktop configuration on NixOS, with a
 Tokyo Night inspired theme. The configs should work on other distributions too.
 
+## Screenshot
+
+![Desktop screenshot](screenshots/desktop.png)
+
 ## What's included
 
 | Component | Description |
@@ -134,6 +138,42 @@ qs -c opencode ipc call opencodeChat toggle   # or open / close
 A Hyprland global shortcut named `opencodeChatToggle` is registered by
 Quickshell and can be bound in `hyprland.lua`.
 
+## Keybindings
+
+Main modifier: `SUPER` (Windows key). These are defined in `rice/hypr/hyprland.lua`.
+
+| Keybind | Action |
+| --- | --- |
+| `SUPER + Q` | Close focused window |
+| `SUPER + M` | Exit/shutdown session (`hyprshutdown` if available, else Hyprland exit) |
+| `SUPER + E` | Open file manager (`thunar`) |
+| `SUPER + V` | Toggle floating for focused window |
+| `SUPER + D` | Open app launcher (`rofi -show drun`) |
+| `SUPER + P` | Toggle pseudo tiling (dwindle) |
+| `SUPER + J` | Toggle split (dwindle) |
+| `SUPER + Arrow Keys` | Move focus (left/right/up/down) |
+| `SUPER + N` | Screenshot region to clipboard (`grim` + `slurp` + `wl-copy`) |
+| `SUPER + [1-9,0]` | Switch to workspace 1-10 |
+| `SUPER + SHIFT + [1-9,0]` | Move focused window to workspace 1-10 |
+| `SUPER + S` | Toggle special workspace `magic` (scratchpad) |
+| `SUPER + SHIFT + S` | Move focused window to special workspace `magic` |
+| `SUPER + Mouse Wheel` | Switch to previous/next existing workspace |
+| `SUPER + LMB drag` | Move window |
+| `SUPER + RMB drag` | Resize window |
+| `XF86AudioRaiseVolume` | Raise volume (PipeWire/WirePlumber via `wpctl`) |
+| `XF86AudioLowerVolume` | Lower volume (PipeWire/WirePlumber via `wpctl`) |
+| `XF86AudioMute` | Toggle output mute |
+| `XF86AudioMicMute` | Toggle microphone mute |
+| `XF86MonBrightnessUp` | Increase brightness (`brightnessctl`) |
+| `XF86MonBrightnessDown` | Decrease brightness (`brightnessctl`) |
+| `XF86AudioNext` | Next track (`playerctl`) |
+| `XF86AudioPause` / `XF86AudioPlay` | Play/pause (`playerctl`) |
+| `XF86AudioPrev` | Previous track (`playerctl`) |
+
+Notes:
+- The screenshot keybind copies the selected region to the clipboard. If you want annotation/editing with `satty`, you can adapt it (for example pipe the capture into `satty`).
+- Media keys use `playerctl` (install it if you want media key support).
+
 ## Dependencies
 
 The script checks for these binaries and warns if they are missing:
@@ -157,6 +197,13 @@ The Hyprland config also references:
 - `thunar` (file manager)
 - `JetBrainsMono Nerd Font` (Waybar and Rofi font)
 - `adwaita-icon-theme` (cursor theme set in `hyprland.lua`)
+
+Screenshot tooling (required for the screenshot keybind/workflow):
+
+- `grim` — captures screenshots on Wayland
+- `slurp` — selects a screen region
+- `wl-clipboard` — copies the screenshot to the clipboard (`wl-copy`)
+- `satty` — screenshot annotation/editor
 
 On NixOS, adding these to `environment.systemPackages` is usually the simplest
 way to install them. Without `adwaita-icon-theme`, Hyprland falls back to its
