@@ -274,7 +274,10 @@ hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
-hl.bind("SUPER + N", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy')) --
+hl.bind(
+	"SUPER + N",
+	hl.dsp.exec_cmd([[bash -lc 'mkdir -p "$HOME/screenshots" && geom=$(slurp -d) || exit 0; file="$HOME/screenshots/screenshot-$(date +%Y%m%d-%H%M%S).png"; grim -g "$geom" - | tee "$file" | wl-copy']])
+)
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]

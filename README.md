@@ -152,7 +152,7 @@ Main modifier: `SUPER` (Windows key). These are defined in `rice/hypr/hyprland.l
 | `SUPER + P` | Toggle pseudo tiling (dwindle) |
 | `SUPER + J` | Toggle split (dwindle) |
 | `SUPER + Arrow Keys` | Move focus (left/right/up/down) |
-| `SUPER + N` | Screenshot region to clipboard (`grim` + `slurp` + `wl-copy`) |
+| `SUPER + N` | Screenshot region: save to `~/screenshots/` and copy to clipboard (`grim` + `slurp` + `wl-copy`) |
 | `SUPER + [1-9,0]` | Switch to workspace 1-10 |
 | `SUPER + SHIFT + [1-9,0]` | Move focused window to workspace 1-10 |
 | `SUPER + S` | Toggle special workspace `magic` (scratchpad) |
@@ -171,7 +171,7 @@ Main modifier: `SUPER` (Windows key). These are defined in `rice/hypr/hyprland.l
 | `XF86AudioPrev` | Previous track (`playerctl`) |
 
 Notes:
-- The screenshot keybind copies the selected region to the clipboard. If you want annotation/editing with `satty`, you can adapt it (for example pipe the capture into `satty`).
+- The screenshot keybind saves the selected region to `~/screenshots/screenshot-YYYYMMDD-HHMMSS.png` and also copies it to the clipboard. If you want annotation/editing with `satty`, you can adapt it (for example pipe the capture into `satty`).
 - Media keys use `playerctl` (install it if you want media key support).
 
 ## Dependencies
