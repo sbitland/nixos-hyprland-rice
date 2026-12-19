@@ -60,7 +60,6 @@
 
     "custom/window": {
         "exec": "~/.config/waybar/scripts/window.sh",
-        "interval": 1,
         "format": "{}",
         "max-length": 50,
         "tooltip": false

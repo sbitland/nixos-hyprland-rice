@@ -1,33 +1,94 @@
-#!/usr/bin/env bash
-# Prints the currently focused window title for Waybar (Hyprland).
+#!/usr/bin/env python3
+"""Print the focused Hyprland window title for Waybar, updating on events."""
 
-set -euo pipefail
+import json
+import os
+import socket
+import subprocess
+import sys
 
-title=""
 
-if command -v hyprctl >/dev/null 2>&1; then
-  if command -v jq >/dev/null 2>&1; then
-    title="$(hyprctl activewindow -j 2>/dev/null | jq -r '.title // empty' 2>/dev/null || true)"
-  elif command -v python3 >/dev/null 2>&1; then
-    title="$(hyprctl activewindow -j 2>/dev/null | python3 -c 'import json,sys
-try:
-    d=json.load(sys.stdin)
-    t=d.get("title") or ""
-    if isinstance(t,str):
-        print(t)
-except Exception:
-    pass' 2>/dev/null || true)"
-  else
-    # Fallback: extract "title": "..." from hyprctl output without jq/python.
-    title="$(hyprctl activewindow 2>/dev/null | sed -n 's/^[[:space:]]*title:[[:space:]]*//p' | head -n1 || true)"
-  fi
-fi
+def get_title():
+    try:
+        out = subprocess.check_output(
+            ["hyprctl", "activewindow", "-j"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        data = json.loads(out or "{}")
+        title = data.get("title") or ""
+        if not isinstance(title, str):
+            title = ""
+        title = " ".join(title.split())
+        return title if title else "Desktop"
+    except Exception:
+        return "Desktop"
 
-# Normalize whitespace / nulls.
-title="$(printf '%s' "$title" | tr '\n' ' ' | sed -E 's/[[:space:]]+/ /g; s/^ //; s/ $//')"
 
-if [ -z "$title" ] || [ "$title" = "null" ]; then
-  echo "Desktop"
-else
-  printf '%s\n' "$title"
-fi
+def emit(title=None):
+    if title is None:
+        title = get_title()
+    sys.stdout.write(title + "\n")
+    sys.stdout.flush()
+
+
+def socket_path():
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    if not runtime or not sig:
+        return None
+    return os.path.join(runtime, "hypr", sig, ".socket2.sock")
+
+
+def main():
+    emit()
+
+    path = socket_path()
+    if not path:
+        # No Hyprland session info; keep the initial title.
+        while True:
+            subprocess.call(["sleep", "3600"])
+        return
+
+    # Events that can change the active window title or make it empty.
+    triggers = (
+        "activewindow>>",
+        "activewindowv2>>",
+        "closewindow>>",
+        "openwindow>>",
+        "movewindow>>",
+        "workspace>>",
+        "workspacev2>>",
+        "focusedmon>>",
+        "changefloatingmode>>",
+        "fullscreen>>",
+    )
+
+    while True:
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.connect(path)
+            buf = ""
+            while True:
+                chunk = s.recv(4096)
+                if not chunk:
+                    break
+                buf += chunk.decode("utf-8", errors="replace")
+                while "\n" in buf:
+                    line, buf = buf.split("\n", 1)
+                    if line.startswith(triggers):
+                        emit()
+            s.close()
+        except Exception:
+            pass
+
+        # Socket disconnected/unavailable; retry after a short pause.
+        try:
+            subprocess.call(["sleep", "1"])
+            emit()
+        except Exception:
+            break
+
+
+if __name__ == "__main__":
+    main()
