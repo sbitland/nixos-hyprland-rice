@@ -48,6 +48,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("waybar")
 	hl.exec_cmd("qs -c controlcenter -n -d")
 	hl.exec_cmd("qs -c opencode -n -d")
+	hl.exec_cmd("qs -c osd -n -d")
 	hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/apply-wallpaper.sh")
 end)
 
@@ -302,26 +303,26 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind(
 	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
+	hl.dsp.exec_cmd([[bash -lc 'wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+; ~/.config/waybar/scripts/osd.sh volume']]),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
+	hl.dsp.exec_cmd([[bash -lc 'wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-; ~/.config/waybar/scripts/osd.sh volume']]),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
+	hl.dsp.exec_cmd([[bash -lc 'wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; ~/.config/waybar/scripts/osd.sh volume']]),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioMicMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+	hl.dsp.exec_cmd([[bash -lc 'wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle; ~/.config/waybar/scripts/osd.sh volume']]),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd([[bash -lc 'brightnessctl -e4 -n2 set 5%+; ~/.config/waybar/scripts/osd.sh brightness']]), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd([[bash -lc 'brightnessctl -e4 -n2 set 5%-; ~/.config/waybar/scripts/osd.sh brightness']]), { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
@@ -409,6 +410,14 @@ hl.layer_rule({
 hl.layer_rule({
 	name = "blur-opencode",
 	match = { namespace = "^quickshell:opencode$" },
+	blur = true,
+	ignore_alpha = 0.5,
+})
+
+-- Volume/brightness OSD popup (quickshell osd config).
+hl.layer_rule({
+	name = "blur-osd",
+	match = { namespace = "^quickshell:osd$" },
 	blur = true,
 	ignore_alpha = 0.5,
 })
