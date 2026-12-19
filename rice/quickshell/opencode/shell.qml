@@ -108,7 +108,7 @@ ShellRoot {
                 anchors.bottom: parent.bottom
                 anchors.leftMargin: 12
                 anchors.bottomMargin: 12
-                width: Math.min(800, parent.width - 24)
+                width: Math.min(460, parent.width - 24)
                 radius: 16
                 color: Theme.card
                 border.width: 1
@@ -127,7 +127,10 @@ ShellRoot {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: {}
+                    onClicked: {
+                        modelDropdown.close();
+                        agentDropdown.close();
+                    }
                 }
 
                 ColumnLayout {
@@ -188,16 +191,17 @@ ShellRoot {
                     // ---------------- Model / agent toolbar ----------------
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 42
+                        Layout.preferredHeight: 34
                         color: "transparent"
+                        z: (modelDropdown.popupVisible || agentDropdown.popupVisible) ? 50 : 0
 
                         RowLayout {
                             anchors.fill: parent
-                            spacing: 8
+                            spacing: 6
 
                             Dropdown {
                                 id: modelDropdown
-                                Layout.preferredWidth: 210
+                                Layout.preferredWidth: 180
                                 title: "MODEL"
                                 placeholder: "default"
                                 options: (OpenCode.models || []).map(m => ({
@@ -207,11 +211,12 @@ ShellRoot {
                                 }))
                                 value: root.refKey(OpenCode.model)
                                 onSelected: option => OpenCode.selectModel(option.model)
+                                onOpened: agentDropdown.close()
                             }
 
                             Dropdown {
                                 id: agentDropdown
-                                Layout.preferredWidth: 150
+                                Layout.preferredWidth: 130
                                 title: "AGENT"
                                 placeholder: "default"
                                 options: (OpenCode.agents || []).map(a => ({
@@ -220,6 +225,7 @@ ShellRoot {
                                 }))
                                 value: OpenCode.agent
                                 onSelected: option => OpenCode.selectAgent(option.value)
+                                onOpened: modelDropdown.close()
                             }
 
                             Item { Layout.fillWidth: true }
@@ -367,7 +373,7 @@ ShellRoot {
                         spacing: 8
 
                         Rectangle {
-                            Layout.preferredWidth: 180
+                            Layout.preferredWidth: 140
                             Layout.fillHeight: true
                             radius: 10
                             color: Qt.rgba(16 / 255, 17 / 255, 25 / 255, 0.55)
