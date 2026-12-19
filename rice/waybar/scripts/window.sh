@@ -50,10 +50,12 @@ def main():
             subprocess.call(["sleep", "3600"])
         return
 
-    # Events that can change the active window title or make it empty.
+    # Events that can change the active/focused window title.
     triggers = (
         "activewindow>>",
         "activewindowv2>>",
+        "windowtitle>>",
+        "windowtitlev2>>",
         "closewindow>>",
         "openwindow>>",
         "movewindow>>",
