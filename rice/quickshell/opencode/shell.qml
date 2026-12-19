@@ -76,7 +76,8 @@ ShellRoot {
             bottom: true
         }
         margins {
-            top: 32
+            // Sit below Waybar (28px) so the card aligns with the window area.
+            top: 28
         }
         color: "transparent"
         exclusiveZone: -1
@@ -106,6 +107,7 @@ ShellRoot {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.bottom: parent.bottom
+                anchors.topMargin: 12
                 anchors.leftMargin: 12
                 anchors.bottomMargin: 12
                 width: Math.min(460, parent.width - 24)
@@ -135,18 +137,18 @@ ShellRoot {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 8
+                    anchors.margins: 10
+                    spacing: 6
 
                     // ---------------- Header ----------------
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 30
+                        Layout.preferredHeight: 24
                         color: "transparent"
 
                         RowLayout {
                             anchors.fill: parent
-                            spacing: 8
+                            spacing: 6
 
                             Rectangle {
                                 width: 8
@@ -159,7 +161,7 @@ ShellRoot {
                                 text: "opencode"
                                 color: Theme.cyan
                                 font.family: Theme.fontFamily
-                                font.pixelSize: 15
+                                font.pixelSize: 13
                                 font.bold: true
                             }
 
@@ -191,7 +193,7 @@ ShellRoot {
                     // ---------------- Model / agent toolbar ----------------
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 34
+                        Layout.preferredHeight: 32
                         color: "transparent"
                         z: (modelDropdown.popupVisible || agentDropdown.popupVisible) ? 50 : 0
 

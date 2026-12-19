@@ -10,9 +10,9 @@ Rectangle {
     property bool active: false
     signal clicked()
 
-    width: 28
-    height: 28
-    radius: 7
+    width: 24
+    height: 24
+    radius: 6
     color: active ? Theme.hover : "transparent"
 
     Text {
@@ -20,7 +20,7 @@ Rectangle {
         text: button.glyph
         color: button.glyphColor
         font.family: Theme.fontFamily
-        font.pixelSize: 15
+        font.pixelSize: 13
     }
 
     MouseArea {
