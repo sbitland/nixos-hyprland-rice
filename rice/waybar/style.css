@@ -76,6 +76,7 @@ button:hover {
 #wireplumber,
 #backlight,
 #mpris,
+#custom-window,
 #tray {
     padding: 0 8px;
     color: @white;
@@ -109,6 +110,11 @@ button:hover {
 #mpris {
     color: @grn;
     border-bottom: 0px solid @grn;
+}
+
+#custom-window {
+    color: @fg;
+    border-bottom: 0px solid @fg;
 }
 
 #battery {

@@ -13,6 +13,7 @@
         "custom/opencode",
         "ext/workspaces",
         "custom/sep",
+        "custom/window",
         "mpris"
     ],
     "modules-center": [],
@@ -20,15 +21,13 @@
     "modules-right": [
         "custom/cpucat",
         "custom/sep",
-        "wireplumber",
-        "custom/sep",
-        "backlight",
-        "custom/sep",
         "cpu",
         "custom/sep",
         "memory",
         "custom/sep",
         "disk",
+        "custom/sep",
+        "battery",
         "custom/sep",
         "clock",
         "custom/sep",
@@ -59,9 +58,12 @@
         "exec": "~/.config/waybar/scripts/catloop.sh"
     },
 
-    "ext/window": {
-        "max-length": 40,
-        "seperate-outputs": false
+    "custom/window": {
+        "exec": "~/.config/waybar/scripts/window.sh",
+        "interval": 1,
+        "format": "{}",
+        "max-length": 50,
+        "tooltip": false
     },
 
     "mpris": {
