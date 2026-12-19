@@ -2,8 +2,12 @@
 //-*- mode: jsonc -*-
     "layer": "top",
     "position": "top",
-    "height": 20,
+    "height": 30,
     "spacing": 4,
+    "margin-top": 6,
+    "margin-left": 8,
+    "margin-right": 8,
+    "margin-bottom": 0,
 
     "modules-left": [
         "custom/opencode",
