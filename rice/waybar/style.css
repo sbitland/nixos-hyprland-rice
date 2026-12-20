@@ -40,30 +40,35 @@ tooltip label {
 }
 
 #workspaces button {
-    padding: 0 6px;
+    padding: 0 5px;
+    margin: 4px 2px;
+    min-width: 16px;
     color: @cyn;
     background: transparent;
-    border-bottom: 3px solid transparent;
+    border-radius: 6px;
+    border: none;
+    border-bottom: none;
 }
 #workspaces button.active {
-    color: @cyn;
-    border-bottom: 3px solid @mag;
+    color: @bg;
+    background-color: @mag;
 }
 #workspaces button.empty {
     color: @white;
 }
 #workspaces button.empty.active {
-    color: @cyn;
-    border-bottom: 3px solid @mag;
+    color: @bg;
+    background-color: @mag;
 }
 
 #workspaces button.urgent {
+    color: @bg;
     background-color: @red;
 }
 
 button:hover {
-    background: inherit;
-    box-shadow: inset 0 -3px #ffffff;
+    background: rgba(169, 177, 214, 0.18);
+    box-shadow: none;
 }
 
 #clock,
