@@ -24,6 +24,8 @@ Tokyo Night inspired theme. The configs should work on other distributions too.
 
 ## Installation
 
+### Method 1: install script (any distro)
+
 ```bash
 git clone https://github.com/sbitland/nixos-hyprland-rice.git
 cd nixos-hyprland-rice
@@ -46,7 +48,7 @@ To copy the files instead of symlinking them:
 ./install.sh --copy
 ```
 
-### Options
+#### Options
 
 ```text
 ./install.sh                  symlink dotfiles into ~/.config (default)
@@ -60,7 +62,7 @@ To copy the files instead of symlinking them:
 ./install.sh --help           show this help
 ```
 
-### Updating
+#### Updating
 
 ```bash
 ./install.sh --update
@@ -76,6 +78,94 @@ After installing, log out and back in (or restart Hyprland), then run:
 ```bash
 hyprctl setcursor Adwaita 24
 ```
+
+### Method 2: Home Manager (NixOS flakes)
+
+If you manage your system with a Nix flake, you can let
+[Home Manager](https://github.com/nix-community/home-manager) own the dotfile
+symlinks instead of using `install.sh`. This uses
+`mkOutOfStoreSymlink`, so the links point at your git checkout (mutable) — a
+`git pull` still updates the live config, just like the default `install.sh`
+mode.
+
+1. Clone the repo (if you haven't already):
+
+   ```bash
+   git clone https://github.com/sbitland/nixos-hyprland-rice.git ~/nixos-hyprland-rice
+   ```
+
+2. Add a Home Manager module (e.g. `home.nix`):
+
+   ```nix
+   { config, ... }:
+   let
+     dotfiles = "${config.home.homeDirectory}/nixos-hyprland-rice/rice";
+     link = config.lib.file.mkOutOfStoreSymlink;
+   in
+   {
+     home.username = "your-user";
+     home.homeDirectory = "/home/your-user";
+     home.stateVersion = "24.11"; # set once; don't change later
+
+     programs.home-manager.enable = true;
+
+     xdg.configFile = {
+       "hypr".source       = link "${dotfiles}/hypr";
+       "kitty".source      = link "${dotfiles}/kitty";
+       "waybar".source     = link "${dotfiles}/waybar";
+       "quickshell".source = link "${dotfiles}/quickshell";
+       "rofi".source       = link "${dotfiles}/rofi";
+       "nvim".source       = link "${dotfiles}/nvim";
+       "fastfetch".source  = link "${dotfiles}/fastfetch";
+     };
+
+     # Hyprlock expects ~/wallpaper/wallhaven-eo2qdo.png
+     home.file."wallpaper/wallhaven-eo2qdo.png".source =
+       link "${dotfiles}/wallpaper/wallhaven-eo2qdo.png";
+   }
+   ```
+
+3. Wire it into your flake:
+
+   ```nix
+   {
+     inputs = {
+       nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+       home-manager = {
+         url = "github:nix-community/home-manager";
+         inputs.nixpkgs.follows = "nixpkgs";
+       };
+     };
+
+     outputs = { nixpkgs, home-manager, ... }: {
+       nixosConfigurations.your-host = nixpkgs.lib.nixosSystem {
+         system = "x86_64-linux";
+         modules = [
+           ./configuration.nix
+           home-manager.nixosModules.home-manager
+           {
+             home-manager.useGlobalPkgs = true;
+             home-manager.useUserPackages = true;
+             home-manager.backupFileExtension = "backup";
+             home-manager.users.your-user = import ./home.nix;
+           }
+         ];
+       };
+     };
+   }
+   ```
+
+4. Apply and relog:
+
+   ```bash
+   sudo nixos-rebuild switch --flake /etc/nixos#your-host
+   ```
+
+Notes:
+- Don't run `install.sh --copy` alongside this; `mkOutOfStoreSymlink` is the HM equivalent of the default symlink mode.
+- If `~/.config/<name>` already exists, Home Manager will back it up (with `backupFileExtension`) before linking.
+- `rice/ly/nixos.nix` and `rice/sddm` are system-level components, not Home Manager modules. For ly on NixOS, import `rice/ly/nixos.nix` from your `configuration.nix`.
+- After switching, log out/in or restart Hyprland. If the cursor wasn't applied: `hyprctl setcursor Adwaita 24`.
 
 ## Control center
 
