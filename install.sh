@@ -269,7 +269,69 @@ install_wallpaper() {
   apply_wallpaper "$dest"
 }
 
+install_tokyo_night_icons() {
+  local url="https://github.com/ljmill/tokyo-night-icons/releases/download/v0.2.0/TokyoNight-SE.tar.bz2"
+  local icons_dir="${XDG_DATA_HOME:-$HOME/.local/share}/icons"
+  local dest="$icons_dir/TokyoNight-SE"
+  local tmpdir archive
+
+  if [ -d "$dest" ] && [ ! -z "$(ls -A "$dest" 2>/dev/null)" ]; then
+    log "icon theme already present: $dest"
+    return
+  fi
+
+  if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
+    warn "curl or wget not found in PATH, skipping Tokyo Night icon theme install"
+    return
+  fi
+  if ! command -v tar >/dev/null 2>&1; then
+    warn "tar not found in PATH, skipping Tokyo Night icon theme install"
+    return
+  fi
+
+  log "installing Tokyo Night icon theme: $dest"
+  run mkdir -p -- "$icons_dir"
+  tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/tokyo-night-icons.XXXXXX")"
+  archive="$tmpdir/TokyoNight-SE.tar.bz2"
+
+  if (( DRY_RUN )); then
+    run curl -fL --retry 3 -o "$archive" "$url"
+    run tar -xjf "$archive" -C "$icons_dir"
+    run rm -rf -- "$tmpdir"
+    return
+  fi
+
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL --retry 3 -o "$archive" "$url" || {
+      warn "failed to download Tokyo Night icon theme from $url"
+      rm -rf -- "$tmpdir"
+      return
+    }
+  else
+    wget -O "$archive" "$url" || {
+      warn "failed to download Tokyo Night icon theme from $url"
+      rm -rf -- "$tmpdir"
+      return
+    }
+  fi
+
+  tar -xjf "$archive" -C "$icons_dir" || {
+    warn "failed to extract Tokyo Night icon theme"
+    rm -rf -- "$tmpdir"
+    return
+  }
+  rm -rf -- "$tmpdir"
+
+  # Refresh icon cache if available.
+  if command -v gtk-update-icon-cache >/dev/null 2>&1 && [ -f "$dest/index.theme" ]; then
+    gtk-update-icon-cache -f -t "$dest" >/dev/null 2>&1 || true
+  fi
+
+  log "Tokyo Night icon theme installed: $dest"
+}
+
 install_wallpaper
+install_tokyo_night_icons
 
 install_sddm_theme() {
   local theme_src="$RICE_DIR/sddm/my-hyprlock"

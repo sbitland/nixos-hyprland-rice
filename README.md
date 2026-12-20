@@ -73,11 +73,7 @@ installation. It is mainly useful for `--copy` installs and for picking up
 newly added components; with the default symlink install, a plain `git pull`
 already updates the live configuration.
 
-After installing, log out and back in (or restart Hyprland), then run:
-
-```bash
-hyprctl setcursor Adwaita 24
-```
+After installing, log out and back in (or restart Hyprland).
 
 ### Method 2: Home Manager (NixOS flakes)
 
@@ -127,13 +123,12 @@ mode.
          package = pkgs.tokyonight-gtk-theme;
        };
        iconTheme = {
-         name = "TokyoNight-SE";
-         # TokyoNight-SE icons come from https://github.com/ljmill/tokyo-night-icons
-         # Install them to ~/.local/share/icons/TokyoNight-SE (Method 1 does not
-         # manage icon packs). The package below provides Tokyonight-Dark icons as
-         # a Nix-managed fallback.
-         package = pkgs.tokyonight-gtk-theme.override { iconVariants = [ "Dark" ]; };
-       };
+        name = "TokyoNight-SE";
+        # TokyoNight-SE icons come from https://github.com/ljmill/tokyo-night-icons
+        # Method 1 (install.sh) installs them to ~/.local/share/icons/TokyoNight-SE.
+        # The package below provides Tokyonight-Dark icons as a Nix-managed fallback.
+        package = pkgs.tokyonight-gtk-theme.override { iconVariants = [ "Dark" ]; };
+      };
        gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
        gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
      };
