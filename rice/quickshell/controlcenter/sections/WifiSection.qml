@@ -8,6 +8,9 @@ Card {
     property bool active: false
     property int tick: 0
     property var pending: null
+    property var attempt: null
+    property bool attemptArmed: false
+    property string errorText: ""
 
     icon: "󰤨"
     title: "Wi-Fi"
@@ -63,10 +66,16 @@ Card {
         if (!network || network.connected)
             return;
         if (network.known || !section.secured(network)) {
+            section.errorText = "";
+            section.attempt = network;
+            section.attemptArmed = false;
             network.connect();
             return;
         }
         section.pending = network;
+        section.attempt = null;
+        section.attemptArmed = false;
+        section.errorText = "";
         password.text = "";
         password.forceActiveFocus();
     }
@@ -74,8 +83,14 @@ Card {
     function submitPassword() {
         if (!section.pending)
             return;
-        section.pending.connectWithPsk(password.text);
-        section.pending = null;
+        const network = section.pending;
+        section.errorText = "";
+        section.attempt = network;
+        section.attemptArmed = false;
+        network.connectWithPsk(password.text);
+        section.pending = network;
+        password.text = "";
+        password.forceActiveFocus();
     }
 
     function scan() {
@@ -83,18 +98,80 @@ Card {
             section.wifi.scannerEnabled = true;
     }
 
+    function checkAttempt() {
+        const n = section.attempt;
+        if (!n)
+            return;
+        const changing = !!n.stateChanging;
+        const connected = !!n.connected;
+        if (changing || connected)
+            section.attemptArmed = true;
+        if (connected) {
+            section.errorText = "";
+            section.pending = null;
+            section.attempt = null;
+            section.attemptArmed = false;
+            return;
+        }
+        if (section.attemptArmed && !changing && !connected) {
+            section.errorText = section.pending
+                ? "Incorrect password. Try again."
+                : "Could not connect to " + (n.name || "network") + ".";
+            if (!section.pending)
+                section.attempt = null;
+            section.attemptArmed = false;
+            if (section.pending) {
+                password.text = "";
+                password.forceActiveFocus();
+            }
+        }
+    }
+
     onActiveChanged: {
         if (section.active)
             section.scan();
-        else
+        else {
             section.pending = null;
+            section.attempt = null;
+            section.attemptArmed = false;
+            section.errorText = "";
+        }
     }
 
     Timer {
         interval: 2000
         repeat: true
         running: section.active
-        onTriggered: section.tick++
+        onTriggered: {
+            section.tick++;
+            section.checkAttempt();
+        }
+    }
+
+    Timer {
+        id: attemptTimer
+        interval: 700
+        repeat: true
+        running: section.active && section.attempt !== null
+        onTriggered: section.checkAttempt()
+    }
+
+    Connections {
+        target: section.attempt
+        ignoreUnknownSignals: true
+        function onConnectionFailed(reason) {
+            if (section.pending) {
+                section.errorText = "Incorrect password. Try again.";
+                section.attempt = null;
+                section.attemptArmed = false;
+                password.text = "";
+                password.forceActiveFocus();
+            } else if (section.attempt) {
+                section.errorText = "Could not connect to " + (section.attempt.name || "network") + ".";
+                section.attempt = null;
+                section.attemptArmed = false;
+            }
+        }
     }
 
     Timer {
@@ -128,7 +205,7 @@ Card {
         visible: section.pending !== null
         color: Theme.input
         border.width: 1
-        border.color: Theme.blue
+        border.color: section.errorText.length > 0 ? Theme.red : Theme.blue
 
         TextInput {
             id: password
@@ -145,6 +222,9 @@ Card {
 
             Keys.onEscapePressed: event => {
                 section.pending = null;
+                section.attempt = null;
+                section.attemptArmed = false;
+                section.errorText = "";
                 event.accepted = true;
             }
 
@@ -159,6 +239,16 @@ Card {
                 elide: Text.ElideRight
             }
         }
+    }
+
+    Text {
+        width: parent.width
+        visible: section.errorText.length > 0
+        text: section.errorText
+        color: Theme.red
+        font.family: Theme.fontFamily
+        font.pixelSize: 11
+        wrapMode: Text.Wrap
     }
 
     Repeater {
