@@ -5,7 +5,7 @@ Tokyo Night inspired theme. The configs should work on other distributions too.
 
 ## Screenshot
 
-![Desktop screenshot](screenshots/screenshot-20261219-154135.png)
+![Desktop screenshot](screenshots/screenshot-20261220-213454.png)
 
 ## What's included
 
