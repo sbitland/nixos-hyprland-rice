@@ -97,7 +97,7 @@ mode.
 2. Add a Home Manager module (e.g. `home.nix`):
 
    ```nix
-   { config, ... }:
+   { config, pkgs, ... }:
    let
      dotfiles = "${config.home.homeDirectory}/nixos-hyprland-rice/rice";
      link = config.lib.file.mkOutOfStoreSymlink;
@@ -118,6 +118,27 @@ mode.
        "nvim".source       = link "${dotfiles}/nvim";
        "fastfetch".source  = link "${dotfiles}/fastfetch";
      };
+
+     # Match GTK apps (Thunar, etc.) to the Tokyo Night Hyprland theme.
+     gtk = {
+       enable = true;
+       theme = {
+         name = "Tokyonight-Dark";
+         package = pkgs.tokyonight-gtk-theme;
+       };
+       iconTheme = {
+         name = "TokyoNight-SE";
+         # TokyoNight-SE icons come from https://github.com/ljmill/tokyo-night-icons
+         # Install them to ~/.local/share/icons/TokyoNight-SE (Method 1 does not
+         # manage icon packs). The package below provides Tokyonight-Dark icons as
+         # a Nix-managed fallback.
+         package = pkgs.tokyonight-gtk-theme.override { iconVariants = [ "Dark" ]; };
+       };
+       gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
+       gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
+     };
+
+     dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 
      # Hyprlock expects ~/wallpaper/wallhaven-eo2qdo.png
      home.file."wallpaper/wallhaven-eo2qdo.png".source =
