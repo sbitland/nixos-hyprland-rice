@@ -17,6 +17,7 @@ ShellRoot {
     readonly property var audio: root.sink ? root.sink.audio : null
     readonly property bool muted: root.audio ? root.audio.muted : false
     readonly property real volume: root.audio ? root.audio.volume : 0
+    readonly property bool effectivelyMuted: root.muted || root.volume <= 0
 
     property int brightnessValue: 0
     property int brightnessMax: 0
@@ -189,10 +190,10 @@ ShellRoot {
                         width: 24
                         text: root.activeKind === "brightness"
                             ? "󰃠"
-                            : (root.muted ? "󰖁" : "󰕾")
+                            : (root.effectivelyMuted ? "󰖁" : "󰕾")
                         color: root.activeKind === "brightness"
                             ? Theme.yellow
-                            : (root.muted ? Theme.red : Theme.magenta)
+                            : (root.effectivelyMuted ? Theme.red : Theme.magenta)
                         font.family: Theme.fontFamily
                         font.pixelSize: 20
                         verticalAlignment: Text.AlignVCenter
@@ -216,13 +217,13 @@ ShellRoot {
                         text: {
                             if (root.activeKind === "brightness")
                                 return Math.round(root.brightnessPercent * 100) + "%";
-                            if (root.muted)
+                            if (root.effectivelyMuted)
                                 return "Muted";
                             return Math.round(root.volume * 100) + "%";
                         }
                         color: root.activeKind === "brightness"
                             ? Theme.yellow
-                            : (root.muted ? Theme.red : Theme.fg)
+                            : (root.effectivelyMuted ? Theme.red : Theme.fg)
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
@@ -248,12 +249,12 @@ ShellRoot {
                         width: {
                             const p = root.activeKind === "brightness"
                                 ? root.brightnessPercent
-                                : (root.muted ? 0 : Math.max(0, Math.min(1, root.volume)));
+                                : (root.effectivelyMuted ? 0 : Math.max(0, Math.min(1, root.volume)));
                             return track.width * p;
                         }
                         color: root.activeKind === "brightness"
                             ? Theme.yellow
-                            : (root.muted ? Theme.red : Theme.magenta)
+                            : (root.effectivelyMuted ? Theme.red : Theme.magenta)
 
                         Behavior on width {
                             NumberAnimation { duration: 80; easing.type: Easing.OutCubic }
