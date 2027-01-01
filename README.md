@@ -277,7 +277,7 @@ Main modifier: `SUPER` (Windows key). These are defined in `rice/hypr/hyprland.l
 | `XF86AudioPrev` | Previous track (`playerctl`) |
 
 Notes:
-- The screenshot keybind saves the selected region to `~/screenshots/screenshot-YYYYMMDD-HHMMSS.png` and also copies it to the clipboard. If you want annotation/editing with `satty`, you can adapt it (for example pipe the capture into `satty`).
+- The screenshot keybind saves the selected region to `~/screenshots/screenshot-YYYYMMDD-HHMMSS.png` and also copies it to the clipboard. If you want annotation/editing, you can optionally adapt it to use `satty` (for example, pipe the capture into `satty`).
 - Media keys use `playerctl` (install it if you want media key support).
 
 ## Dependencies
@@ -304,12 +304,12 @@ The Hyprland config also references:
 - `JetBrainsMono Nerd Font` (Waybar and Rofi font)
 - `adwaita-icon-theme` (cursor theme set in `hyprland.lua`)
 
-Screenshot tooling (required for the screenshot keybind/workflow):
+Screenshot tooling:
 
-- `grim` — captures screenshots on Wayland
-- `slurp` — selects a screen region
-- `wl-clipboard` — copies the screenshot to the clipboard (`wl-copy`)
-- `satty` — screenshot annotation/editor
+- `grim` — captures screenshots on Wayland (required for the screenshot keybind)
+- `slurp` — selects a screen region (required for the screenshot keybind)
+- `wl-clipboard` — copies the screenshot to the clipboard (`wl-copy`, required for the screenshot keybind)
+- `satty` — screenshot annotation/editor (optional; adapt the screenshot keybind if you want to use it)
 
 On NixOS, adding these to `environment.systemPackages` is usually the simplest
 way to install them. Without `adwaita-icon-theme`, Hyprland falls back to its
