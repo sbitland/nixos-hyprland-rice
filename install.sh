@@ -333,6 +333,151 @@ install_tokyo_night_icons() {
 install_wallpaper
 install_tokyo_night_icons
 
+# Detect OpenRC (no systemd as PID 1 / openrc-run present) and swap power
+# commands to loginctl equivalents where needed.
+is_openrc() {
+  if [ -f /sbin/openrc-run ] || [ -d /run/openrc ]; then
+    return 0
+  fi
+  if command -v rc-status >/dev/null 2>&1 && [ ! -d /run/systemd/system ]; then
+    return 0
+  fi
+  return 1
+}
+
+install_waycat_font() {
+  local fonts_dir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
+  local dest="$fonts_dir/Waycat.ttf"
+  local url="https://github.com/Atharva444/waycat/releases/latest/download/Waycat.ttf"
+  local tmp
+
+  if fc-list 2>/dev/null | grep -qi "Waycat"; then
+    log "Waycat font already present"
+    return
+  fi
+  if [ -f "$dest" ]; then
+    log "Waycat font already present: $dest"
+    return
+  fi
+  if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
+    warn "curl or wget not found in PATH, skipping Waycat font install"
+    return
+  fi
+
+  log "installing Waycat font: $dest"
+  run mkdir -p -- "$fonts_dir"
+  if (( DRY_RUN )); then
+    run curl -fL --retry 3 -o "$dest" "$url"
+    run fc-cache -f "$fonts_dir"
+    return
+  fi
+
+  tmp="$(mktemp "${TMPDIR:-/tmp}/Waycat.XXXXXX.ttf")"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fL --retry 3 -o "$tmp" "$url" || { warn "failed to download Waycat font from $url"; rm -f -- "$tmp"; return; }
+  else
+    wget -O "$tmp" "$url" || { warn "failed to download Waycat font from $url"; rm -f -- "$tmp"; return; }
+  fi
+  mv -- "$tmp" "$dest"
+  if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$fonts_dir" >/dev/null 2>&1 || true
+  fi
+  log "Waycat font installed: $dest"
+}
+
+apply_openrc_power_commands() {
+  if ! is_openrc; then
+    return
+  fi
+
+  log ""
+  log "OpenRC detected: using loginctl for sleep/restart/shutdown actions"
+
+  # In symlink mode the config dir may be a symlink into this repo. Patching in
+  # place would dirty the source, so materialize the component as a real copy.
+  _materialize_for_patch() {
+    local component="$1" dest="$CONFIG_DIR/$component" src="$RICE_DIR/$component"
+    if [ "$MODE" != "symlink" ]; then
+      return 0
+    fi
+    if [ -L "$dest" ]; then
+      local target
+      target="$(readlink -- "$dest")"
+      if [ "$target" = "$src" ]; then
+        if (( DRY_RUN )); then
+          printf '[dry-run] materialize copy for OpenRC patch: %q\n' "$dest"
+          return 0
+        fi
+        rm -f -- "$dest"
+        cp -a -- "$src" "$dest"
+        log "materialized copy (OpenRC): $dest"
+      fi
+    fi
+  }
+
+  _patch_file() {
+    local file="$1"
+    shift
+    if [ ! -f "$file" ]; then
+      return 1
+    fi
+    if (( DRY_RUN )); then
+      printf '[dry-run] patch openrc power commands in %q\n' "$file"
+      return 0
+    fi
+    sed -i "$@" "$file"
+  }
+
+  _materialize_for_patch quickshell
+  _materialize_for_patch hypr
+
+  local qml="$CONFIG_DIR/quickshell/controlcenter/sections/PowerRow.qml"
+  if _patch_file "$qml" \
+      -e 's/\["systemctl", "suspend"\]/["loginctl", "suspend"]/g' \
+      -e 's/\["systemctl", "reboot"\]/["loginctl", "reboot"]/g' \
+      -e 's/\["systemctl", "poweroff"\]/["loginctl", "poweroff"]/g'; then
+    log "patched: $qml"
+  else
+    warn "PowerRow.qml not found at $qml, skipping OpenRC power patch"
+  fi
+
+  local conf="$CONFIG_DIR/hypr/hyprlock.conf"
+  if _patch_file "$conf" \
+      -e 's/^    onclick = reboot now$/    onclick = loginctl reboot/' \
+      -e 's/^    onclick = shutdown now$/    onclick = loginctl poweroff/' \
+      -e 's/^    onclick = systemctl suspend$/    onclick = loginctl suspend/'; then
+    log "patched: $conf"
+  else
+    warn "hyprlock.conf not found at $conf, skipping OpenRC power patch"
+  fi
+
+  # Also patch the SDDM theme hyprlock.conf if it was installed system-wide.
+  local sddm_conf="/usr/share/sddm/themes/my-hyprlock/hyprlock.conf"
+  if [ -f "$sddm_conf" ]; then
+    if (( DRY_RUN )); then
+      printf '[dry-run] patch openrc power commands in %q\n' "$sddm_conf"
+    else
+      if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
+        sudo sed -i \
+          -e 's/^    onclick = reboot now$/    onclick = loginctl reboot/' \
+          -e 's/^    onclick = shutdown now$/    onclick = loginctl poweroff/' \
+          -e 's/^    onclick = systemctl suspend$/    onclick = loginctl suspend/' \
+          "$sddm_conf"
+      else
+        sed -i \
+          -e 's/^    onclick = reboot now$/    onclick = loginctl reboot/' \
+          -e 's/^    onclick = shutdown now$/    onclick = loginctl poweroff/' \
+          -e 's/^    onclick = systemctl suspend$/    onclick = loginctl suspend/' \
+          "$sddm_conf"
+      fi
+      log "patched: $sddm_conf"
+    fi
+  fi
+}
+
+install_waycat_font
+apply_openrc_power_commands
+
 install_sddm_theme() {
   local theme_src="$RICE_DIR/sddm/my-hyprlock"
   local theme_dest="/usr/share/sddm/themes/my-hyprlock"
@@ -366,6 +511,26 @@ install_sddm_theme() {
 
 if (( INSTALL_SDDM )); then
   install_sddm_theme
+  # If OpenRC was detected earlier, also patch the installed SDDM theme copy.
+  if is_openrc; then
+    sddm_conf="/usr/share/sddm/themes/my-hyprlock/hyprlock.conf"
+    if [ -f "$sddm_conf" ]; then
+      if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
+        sudo sed -i \
+          -e 's/^    onclick = reboot now$/    onclick = loginctl reboot/' \
+          -e 's/^    onclick = shutdown now$/    onclick = loginctl poweroff/' \
+          -e 's/^    onclick = systemctl suspend$/    onclick = loginctl suspend/' \
+          "$sddm_conf"
+      else
+        sed -i \
+          -e 's/^    onclick = reboot now$/    onclick = loginctl reboot/' \
+          -e 's/^    onclick = shutdown now$/    onclick = loginctl poweroff/' \
+          -e 's/^    onclick = systemctl suspend$/    onclick = loginctl suspend/' \
+          "$sddm_conf"
+      fi
+      log "patched (OpenRC): $sddm_conf"
+    fi
+  fi
 fi
 
 install_ly_config() {
