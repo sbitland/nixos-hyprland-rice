@@ -16,7 +16,7 @@ Item {
     readonly property var actions: [
         { icon: "󰌾", label: "Lock", color: Theme.blue, command: ["hyprlock"] },
         { icon: "󰒲", label: "Sleep", color: Theme.cyan, command: ["systemctl", "suspend"] },
-        { icon: "󰍃", label: "Logout", color: Theme.magenta, command: ["hyprctl", "dispatch", "exit"] },
+        { icon: "󰍃", label: "Logout", color: Theme.magenta, command: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
         { icon: "󰜉", label: "Restart", color: Theme.yellow, command: ["systemctl", "reboot"] },
         { icon: "󰐥", label: "Shutdown", color: Theme.red, command: ["systemctl", "poweroff"] }
     ]
